@@ -44,6 +44,9 @@ header{background:var(--acc);color:#fff;position:sticky;top:0;z-index:5}
 .hbtn{background:#fff;color:var(--acc);border:0;font-weight:700;min-height:38px;padding:4px 14px}
 .hbtn[hidden]{display:none}
 .tl{display:flex;align-items:center;gap:12px}
+.team{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,6.5em) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.team{grid-template-columns:repeat(3,minmax(0,1fr))}.team .hw2{grid-column:1/-1}}
+textarea{resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{min-height:38px;padding:4px 8px;flex:1 1 auto;white-space:nowrap}.chips button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}.ico{width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 #entry.hide,body.tbig #infcard,body.tbig #medcard,body.tbig .proto.top{display:none}
 nav{max-width:1240px;margin:auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
@@ -99,9 +102,12 @@ main{max-width:1240px;margin:auto;padding:16px}
       <div><label>Gewicht (kg)</label><input data-b="p.gewicht" inputmode="decimal"></div>
       <div><label>ASA</label><select data-b="p.asa"><option></option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>I E</option><option>II E</option><option>III E</option><option>IV E</option><option>V E</option></select></div>
       <div class="wide"><label>Eingriff</label><input data-b="p.eingriff" list="dl-eingr" autocomplete="off" placeholder="Auswahl oder Freitext"><datalist id="dl-eingr"><option value="Zahn-OP"></datalist></div>
-      <div><label>Operateur</label><input data-b="p.op"></div>
-      <div><label>Assistenz</label><input data-b="p.ass"></div>
-      <div><label>Narkose</label><input data-b="p.nar"></div>
+      <div class="team">
+        <div><label>Operateur</label><input data-b="p.op" maxlength="8"></div>
+        <div><label>Assistenz</label><input data-b="p.ass" maxlength="8"></div>
+        <div><label>Narkose</label><input data-b="p.nar" maxlength="8"></div>
+        <div class="hw2"><label>Hinweise</label><textarea data-b="p.hinweis" rows="1"></textarea></div>
+      </div>
     </div>
   </div>
   <div class="card"><h2>Voruntersuchung</h2>
@@ -116,6 +122,7 @@ main{max-width:1240px;margin:auto;padding:16px}
       <div><label>Temperatur (°C)</label><input data-b="v.temp" inputmode="decimal"></div>
       <div><label>BCS</label><select data-b="v.bcs"><option></option><option>1/9</option><option>2/9</option><option>3/9</option><option>4/9</option><option>5/9</option><option>6/9</option><option>7/9</option><option>8/9</option><option>9/9</option></select></div>
       <div class="wide"><label>Auskultation</label><input data-b="v.ausk"></div>
+      <div style="grid-column:1/-1"><label>Hinweise</label><textarea data-b="v.hinweis" rows="2"></textarea></div>
     </div>
   </div>
   <div class="card"><h2>Prämedikation / Analgesie</h2><div id="m-pra"></div></div>
@@ -616,9 +623,9 @@ function buildPdf(){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',fo
  const kv=(pairs)=>pairs.map(([k,x])=>[k,x||'']);
  const st={fontSize:9,cellPadding:1.4,lineColor:[200,205,215],lineWidth:.1};
  doc.autoTable({startY:20,theme:'grid',styles:st,columnStyles:{0:{fontStyle:'bold',cellWidth:28},1:{cellWidth:63},2:{fontStyle:'bold',cellWidth:28},3:{cellWidth:63}},
-  body:[['Name',p.name,'Besitzer',p.besitzer],['Tierart/Rasse',[p.tierart,p.rasse].filter(Boolean).join(' / '),'Alter/Geschl.',[p.alter,p.geschl].filter(Boolean).join(', ')],['Gewicht',p.gewicht?p.gewicht+' kg':'','ASA',p.asa],['Eingriff',p.eingriff,'Operateur',p.op],['Assistenz',p.ass,'Narkose',p.nar]].map(r=>r.map(x=>x||''))});
+  body:[['Name',p.name,'Besitzer',p.besitzer],['Tierart/Rasse',[p.tierart,p.rasse].filter(Boolean).join(' / '),'Alter/Geschl.',[p.alter,p.geschl].filter(Boolean).join(', ')],['Gewicht',p.gewicht?p.gewicht+' kg':'','ASA',p.asa],['Eingriff',p.eingriff,'Operateur',p.op],['Assistenz',p.ass,'Narkose',p.nar]].map(r=>r.map(x=>x||'')).concat(p.hinweis?[['Hinweise',{content:p.hinweis,colSpan:3}]]:[])});
  doc.autoTable({theme:'grid',styles:st,head:[[{content:'Voruntersuchung',colSpan:4}]],headStyles:{fillColor:[18,64,224]},columnStyles:{0:{fontStyle:'bold',cellWidth:28},1:{cellWidth:63},2:{fontStyle:'bold',cellWidth:28},3:{cellWidth:63}},
-  body:[['Temperament',v.temperament,'Temperatur',v.temp?v.temp+' °C':''],['HF',v.hf,'AF',v.af],['Puls',v.puls,'SH',v.sh],['KFZ',v.kfz,'Hautturgor',v.turgor],['Auskultation',v.ausk,'BCS',v.bcs]].map(r=>r.map(x=>x||''))});
+  body:[['Temperament',v.temperament,'Temperatur',v.temp?v.temp+' °C':''],['HF',v.hf,'AF',v.af],['Puls',v.puls,'SH',v.sh],['KFZ',v.kfz,'Hautturgor',v.turgor],['Auskultation',v.ausk,'BCS',v.bcs]].map(r=>r.map(x=>x||'')).concat(v.hinweis?[['Hinweise',{content:v.hinweis,colSpan:3}]]:[])});
  const medT=(ph,title)=>{const ms=S.meds.filter(m=>m.ph===ph);if(!ms.length)return;doc.autoTable({theme:'grid',styles:st,headStyles:{fillColor:[18,64,224]},head:[[title,'mg/kg','mg','ml','Route','Zeit']],body:ms.map(m=>[m.n,fmt(m.mgkg,3),fmt(m.mg),fmt(m.ml),m.r,m.t?hm(m.t):'nicht gegeben'])})};
  medT('pra','Prämedikation / Analgesie');medT('ein','Einleitung');medT('int','Medikamente während der Narkose');
  if(S.dti.length||S.infs.length)doc.autoTable({theme:'grid',styles:st,headStyles:{fillColor:[18,64,224]},head:[['Infusion / Dauertropf','mg/ml','Dosis','Rate','ab','Stopp']],body:[...S.infs.flatMap(d=>d.ch.map((c,k)=>[k?'':('Infusion'+(d.n?': '+d.n:'')),'',kg()?fmt(c.r/kg(),1)+' ml/kg/h':'',fmt(c.r,1)+' ml/h',hm(c.t),k===d.ch.length-1&&d.stop!=null?hm(d.stop):''])),...S.dti.flatMap(d=>d.ch.map((c,k)=>[k?'':d.n,k?'':fmt(d.c,4),f4(c.d)+' '+UL[d.u],fmt(c.r,1)+' ml/h',hm(c.t),k===d.ch.length-1&&d.stop!=null?hm(d.stop):'']))]});

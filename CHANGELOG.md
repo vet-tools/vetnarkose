@@ -2,6 +2,9 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v25
+- Hinweis-Freitextfelder bei Patient/Team und Voruntersuchung (auch im PDF); Felder Operateur, Assistenz, Narkose schmal für Kürzel.
+
 ## v24
 - Bei „Sichere Brust-Bauchlage“ bleiben Narkosedauer und „Letzte Messung“ stehen (abgeblendet mit ■), keine Rot-Erinnerung mehr.
 

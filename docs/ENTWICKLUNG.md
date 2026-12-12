@@ -78,8 +78,8 @@ Ein einziges laufendes Protokoll pro Gerät, als JSON-Objekt `S`:
 
 ```js
 {
-  p:   { name, besitzer, tierart, rasse, alter, geschl, gewicht, asa, eingriff, op, ass, nar },
-  v:   { temperament, hf, af, puls, sh, kfz, turgor, temp, bcs, ausk },        // Voruntersuchung
+  p:   { name, besitzer, tierart, rasse, alter, geschl, gewicht, asa, eingriff, op, ass, nar, hinweis },
+  v:   { temperament, hf, af, puls, sh, kfz, turgor, temp, bcs, ausk, hinweis },        // Voruntersuchung
   i:   { pos, size, tubus, tubzeit },                                            // IV-Katheter, Tubus, Intubation (HH:MM)
   a:   { ende, extub, bbl, notiz },                                              // Abschluss (Zeiten als HH:MM)
   meds:[ { ph: 'pra'|'ein'|'int', n, mgkg, mg, ml, r, t } ],                     // t = Zeitstempel ms oder null (noch nicht gegeben)
