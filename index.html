@@ -395,9 +395,14 @@ function medForm(ph){const e=editMed>=0&&S.meds[editMed]?.ph===ph?S.meds[editMed
   <button class="pri m-add">${e?'Speichern':ph==='int'?'Gegeben':'Eintragen'}</button>
  </div>${e?'<div class="edact"><button data-mc="1">Abbrechen</button></div>':''}<div class="calc"><div class="ctext"></div><div class="pick"></div></div>`}
 function renderMeds(){[['pra','#m-pra'],['ein','#m-ein'],['int','#m-int']].forEach(([ph,s])=>$(s).innerHTML=medForm(ph))}
-const conc=n=>{const d=C.drugs.find(d=>d.n===n);if(d&&num(d.c))return num(d.c);const z=rowsFor(n,false).find(z=>z.u!=='max');return z?z.c:NaN};
+const isAtip=n=>/^(atipamezol|revertor)$/i.test((n||'').trim());
+const isMedet=n=>/^(medetomidin|cepetor)$/i.test((n||'').trim());
+function atipCalc(excl){const f=S.p.tierart==='Katze'?0.5:1,sum=fn=>S.meds.filter((m,i)=>i!==excl&&fn(m.n)&&m.t&&isFinite(m.ml)).reduce((a,m)=>a+m.ml,0);
+ const med=sum(isMedet),at=sum(isAtip);return {f,med,at,target:med*f,rest:Math.max(0,med*f-at)}}
+function ketaWarn(){const ts=S.meds.filter(m=>/^ketamin/i.test(m.n)&&m.t).map(m=>m.t);if(!ts.length)return'';const min=(Date.now()-Math.max(...ts))/60000;return min<45?`Letzte Ketamin-Gabe vor ${Math.floor(min)} min – 45 Minuten abwarten (außer im Notfall).`:''}
+const conc=n=>{const d=C.drugs.find(d=>d.n===n)||(isAtip(n)?C.drugs.find(d=>isAtip(d.n)):null);if(d&&num(d.c))return num(d.c);const z=rowsFor(n,false).find(z=>z.u!=='max');return z?z.c:NaN};
 const PHG={pra:['pra'],ein:['ein'],int:['ana','not','auf','ein']};
-function defRoute(name,ph){const n=(name||'').trim().toLowerCase();if(!n)return null;const tabs=[tab(),...Object.values(window.DOSEN||{})].filter(Boolean);
+function defRoute(name,ph){const n=(name||'').trim().toLowerCase();if(!n)return null;if(isAtip(n))return 'i.m.';const tabs=[tab(),...Object.values(window.DOSEN||{})].filter(Boolean);
  for(const t of tabs)for(const g of PHG[ph]){const z=t.zeilen.find(z=>z.g===g&&!isDti(z)&&z.u!=='max'&&(z.w.toLowerCase()===n||(z.p||'').toLowerCase()===n));if(z)return z.r}return null}
 document.addEventListener('input',e=>{const row=e.target.closest('.medrow');if(!row)return;
  if(e.target.classList.contains('m-n')){const r=defRoute(e.target.value,row.dataset.ph),sel=row.querySelector('.m-r');if(r&&[...sel.options].some(o=>o.value===r))sel.value=r}
@@ -407,6 +412,13 @@ document.addEventListener('input',e=>{const row=e.target.closest('.medrow');if(!
  else if(e.target===ml){const v=num(ml.value)*c;mg.value=c?fmt(v,3):'';k.value=w&&c?fmt(v/w,3):''}
  const nm=row.querySelector('.m-n').value.trim(),box=row.parentElement.querySelector('.calc');
  const base=!w?'Gewicht fehlt – mg/kg kann nicht umgerechnet werden.':(c?`Konzentration ${fmt(c,3)} mg/ml`:(nm?'Keine Konzentration hinterlegt – ml bitte selbst eintragen.':''));
+ if(isAtip(nm)){const a=atipCalc(editMed),pk=box.querySelector('.pick');let txt,warn=[ketaWarn()];
+  if(!a.med)txt='Noch kein Medetomidin als gegeben eingetragen.';
+  else{txt=`Medetomidin gegeben: ${fmtS(a.med)} ml → Atipamezol ${fmtS(a.target)} ml (${a.f===0.5?'halbes Volumen, Katze':'gleiches Volumen'})`;
+   if(a.at>0)warn.push(a.rest>0?`Bereits ${fmtS(a.at)} ml Atipamezol gegeben – vorgeschlagen wird nur der Rest von ${fmtS(a.rest)} ml.`:`Bereits ${fmtS(a.at)} ml Atipamezol gegeben – die volle Menge ist erreicht.`)}
+  box.querySelector('.ctext').innerHTML=esc(base)+`<span class="hint">${esc(txt)}</span>`+warn.filter(Boolean).map(x=>`<span class="hint warn">${esc(x)}</span>`).join('');
+  if(a.rest>0)setupPick(pk,'atip|'+a.rest.toFixed(4),{lo:a.rest,hi:null,label:v=>`${fmtS(v)} ml`,apply:v=>{ml.value=fmt(v,3);ml.dispatchEvent(new Event('input',{bubbles:true}))}});else{pk.innerHTML='';pk.dataset.key=''}
+  return}
  const h=medHint(nm,row.querySelector('.m-r').value,num(mg.value));
  box.querySelector('.ctext').innerHTML=esc(base)+(h?`<span class="hint">${esc(h.txt)}</span>`:'')+(h?.warn?`<span class="hint warn">${esc(h.warn)}</span>`:'');
  const route=row.querySelector('.m-r').value,z=rowsFor(nm,false).find(z=>z.r===route&&z.u!=='max'),pk=box.querySelector('.pick');
@@ -482,9 +494,9 @@ const GR=[['pra','Prämedikation'],['ein','Einleitung und Erhaltung'],['ana','An
 function renderRec(){const t=tab(),w=kg(),H=$('#rhead'),B=$('#rbody');
  if(!t){H.innerHTML=`<h2>Rechner</h2><p class="proto" style="margin:8px 0 0">Für „${esc(S.p.tierart||'keine Tierart')}“ gibt es noch keine Dosistabelle. In der Vorbereitung Hund, Katze, Kaninchen oder Meerschweinchen wählen.</p>`;B.innerHTML='';return}
  if(!w){H.innerHTML=`<h2>Rechner · ${esc(t.name)}</h2><p class="proto" style="margin:8px 0 0">Bitte in der Vorbereitung das Gewicht eintragen.</p>`;B.innerHTML='';return}
- const A=window.ALLGEMEIN,med=S.meds.filter(m=>/medetomidin|cepetor/i.test(m.n)&&isFinite(m.ml)),mlMed=med.reduce((s,m)=>s+m.ml,0);
+ const A=window.ALLGEMEIN,at=atipCalc(-1);
  H.innerHTML=`<div class="rk"><h2>Rechner · ${esc(t.name)}</h2><span>Gewicht <b>${esc(fmt(w,2))} kg</b></span>${t.oberflaeche?`<span>Körperoberfläche <b>${fmt(bsa(w),2)} m²</b></span>`:''}</div>
- <div class="gen"><div>Infusionsrate<b>${rng([A.infusion[0]*w,A.infusion[1]*w])} ml/h</b></div><div>O2-Flow<b>${fmtS(A.o2(w))} l/min</b></div><div>Atemminutenvolumen<b>${rng([A.amv[0]*w,A.amv[1]*w])} l/min</b></div><div>Beutel<b>${rng([A.beutel[0]*w,A.beutel[1]*w])} l</b></div>${t.revertor&&mlMed?`<div>Revertor i.m.<b>${fmtS(mlMed*t.revertor)} ml</b></div>`:''}</div>
+ <div class="gen"><div>Infusionsrate<b>${rng([A.infusion[0]*w,A.infusion[1]*w])} ml/h</b></div><div>O2-Flow<b>${fmtS(A.o2(w))} l/min</b></div><div>Atemminutenvolumen<b>${rng([A.amv[0]*w,A.amv[1]*w])} l/min</b></div><div>Beutel<b>${rng([A.beutel[0]*w,A.beutel[1]*w])} l</b></div>${at.med?`<div>Atipamezol (Revertor) i.m.<b>${at.rest>0?fmtS(at.rest)+' ml':'vollständig'}</b>${at.at>0?`<span class="warn">bereits ${fmtS(at.at)} von ${fmtS(at.target)} ml gegeben</span>`:''}</div>`:''}</div>
  <ul class="hw">${t.hinweise.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>`;
  B.innerHTML=GR.map(([g,title])=>{const zs=t.zeilen.map((z,i)=>({z,i})).filter(x=>x.z.g===g);if(!zs.length)return'';
   return `<div class="card"><h2>${title}</h2><div class="scroll"><table class="rt"><thead><tr><th>Medikament</th><th>Appl.</th><th>Dosis</th><th>Menge</th><th>Hinweis</th><th></th></tr></thead><tbody>${zs.map(({z,i})=>{const a=amount(z,w);
