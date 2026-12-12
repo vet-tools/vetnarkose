@@ -2,6 +2,9 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v26
+- Rechner Hund: Fentanyl-DTI ergänzt (0,0002–0,0006 mg/kg/h, 0,001 mg/ml) nach Korrektur im Narkoserechner der Praxis.
+
 ## v25
 - Hinweis-Freitextfelder bei Patient/Team und Voruntersuchung (auch im PDF); Felder Operateur, Assistenz, Narkose schmal für Kürzel.
 

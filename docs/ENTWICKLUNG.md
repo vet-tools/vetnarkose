@@ -129,8 +129,8 @@ Die Felder sind am Anfang der Datei erklärt. Wichtig:
   bei Katzen die Hälfte, abzüglich bereits gegebenem Atipamezol.
 
 **Dosiswerte nie schätzen oder ergänzen.** Werte kommen ausschließlich aus dem Narkoserechner der Praxis
-bzw. von der verantwortlichen Tierärztin oder dem verantwortlichen Tierarzt. Offen sind derzeit:
-Fentanyl-DTI beim Hund und beim Kaninchen.
+bzw. von der verantwortlichen Tierärztin oder dem verantwortlichen Tierarzt. Offen ist derzeit:
+Fentanyl-DTI beim Kaninchen (im Rechner der Praxis noch als „Kontrollieren!“ markiert).
 
 ## PDF
 
