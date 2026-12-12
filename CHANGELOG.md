@@ -2,6 +2,9 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v27
+- Rechner Hund: Fentanyl-DTI korrigiert auf 0,012–0,036 mg/kg/h (12–36 µg/kg/h) bei 0,01 mg/ml (Fentanyl-Tropf 10 µg/ml).
+
 ## v26
 - Rechner Hund: Fentanyl-DTI ergänzt (0,0002–0,0006 mg/kg/h, 0,001 mg/ml) nach Korrektur im Narkoserechner der Praxis.
 

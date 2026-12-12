@@ -34,7 +34,7 @@ window.DOSEN = {
 
       { g:'ana', w:'Methadon',    p:'Comfortan',    r:'i.v.',  c:10,    lo:0.1,   hi:0.5,  n:'wenn es doch schmerzhaft wird und Butorgesic gegeben wurde; nach Wirkung (1 min)' },
       { g:'ana', w:'Fentanyl',    p:'Fentadon',     r:'i.v.',  c:0.05,  lo:0.001, hi:0.01 },
-      { g:'ana', w:'Fentanyl',                      r:'DTI',   c:0.001, lo:0.0002,hi:0.0006, u:'h' },
+      { g:'ana', w:'Fentanyl',                      r:'DTI',   c:0.01,  lo:0.012, hi:0.036, u:'h' },   // 12–36 µg/kg/h, Tropf 10 µg/ml
       { g:'ana', w:'Ketamin',                       r:'i.v.',  c:100,   lo:1,     hi:8 },
       { g:'ana', w:'Ketamin',                       r:'DTI',   c:1,     lo:0.01,  hi:0.03, u:'min', n:'intraoperativ' },
       { g:'ana', w:'Lidocain',                      r:'i.v.',  c:10,    lo:1,     hi:2 },
