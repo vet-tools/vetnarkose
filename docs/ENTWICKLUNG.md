@@ -53,7 +53,7 @@ Das App-Skript ist mit Kommentaren in Abschnitte geteilt:
 | `Dosistabellen` | Zugriff auf `dosen.js`: `tab()`, `kg()`, `bsa()`, `amount()`, `rowsFor()`, `medHint()` |
 | `Tabs` | Reiterwechsel, `goTab()`, „+ Messung“, Tabelle groß/klein |
 | `Bound fields` | Alle Felder mit `data-b="bereich.feld"` werden automatisch in den Zustand geschrieben |
-| `Header` | `start()` (Narkosebeginn = erstes gegebenes Einleitungsmedikament), `tick()` jede Sekunde |
+| `Header` | `start()` (Narkosebeginn = erstes gegebenes Einleitungsmedikament), `endT()` (Ende = Sichere Brust-Bauchlage, Uhren bleiben stehen), `tick()` jede Sekunde; Rot-Erinnerung nur ohne Narkoseende/Brust-Bauchlage |
 | `Medications` | Medikamentenformulare der drei Phasen, `medForm()`, `renderMeds()`, Route vorauswählen, Atipamezol-Vorschlag, Einleitung „jetzt“ mit Mengenabfrage |
 | `Entry panel` | Messeingabe: Felder `F`, Eintragen/Ändern/Löschen |
 | `Events` | Ereignisknöpfe: allgemeine Ereignisse (`GEN`); bei Eingriff „Zahn-OP“ zusätzlich Quadranten Q1–Q4 (Mehrfachauswahl) und Maßnahmen (`ZAKT`), ohne OP-Beginn. Intubation-Knopf, Einstellungen für Infusionslösungen |

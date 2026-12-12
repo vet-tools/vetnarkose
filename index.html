@@ -37,6 +37,7 @@ header{background:var(--acc);color:#fff;position:sticky;top:0;z-index:5}
 .chip{background:rgba(255,255,255,.16);border-radius:8px;padding:4px 10px;font-variant-numeric:tabular-nums;font-size:14px}
 .chip b{font-size:17px}
 .chip.due{background:var(--warn)}
+.chip.stop{opacity:.6}.chip.stop b::after{content:' ■';font-size:11px}
 #evb{display:block}.evq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.evq .pkl{width:6.5em;color:var(--mut);font-size:14px}.evq button{flex:1 1 90px}.evq button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 #medcard.fold #m-int{display:none}#medcard:not(.fold) #medcnt{display:none}#medcnt{font-size:15px;font-weight:500;color:var(--mut)}
 #duechip{cursor:pointer}
@@ -380,10 +381,11 @@ document.addEventListener('input',e=>{const b=e.target.dataset?.b;if(!b)return;c
 /* Header */
 const start=()=>{const ein=S.meds.filter(m=>m.ph==='ein'&&m.t).map(m=>m.t);if(ein.length)return Math.min(...ein);const e=S.ev.find(x=>x.text==='Narkosebeginn');return e?e.t:null};
 function head(){const p=S.p;$('#pat').textContent=[p.name,p.tierart,p.gewicht&&p.gewicht+' kg',p.eingriff].filter(Boolean).join(' · ')||'Kein Patient';tick()}
-function tick(){const s=start(),now=Date.now();const m=x=>{const t=Math.floor(x/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function endT(){const e=S.ev.filter(x=>x.text==='Sichere Brust-Bauchlage').map(x=>x.t);if(e.length)return Math.min(...e);return S.a.bbl?fromHM(S.a.bbl,start()||S.rows[0]?.t||Date.now()):null}
+function tick(){const s=start(),en=endT(),now=en?Math.min(Date.now(),en):Date.now();$$('.clock .chip').forEach(c=>c.classList.toggle('stop',!!en));const m=x=>{const t=Math.floor(x/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
  $('#dur').textContent=s?m(now-s).replace(/:\d\d$/,'')+' min':'–';
  const last=S.rows.length?Math.max(...S.rows.map(r=>r.t)):null;$('#since').textContent=last?m(now-last):'–';
- $('#duechip').classList.toggle('due',!!last&&!S.a.ende&&now-last>=(num(C.intv)||5)*60000)}
+ $('#duechip').classList.toggle('due',!!last&&!en&&!S.a.ende&&now-last>=(num(C.intv)||5)*60000)}
 setInterval(tick,1000);
 
 /* Medications */

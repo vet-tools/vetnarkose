@@ -2,6 +2,9 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v24
+- Bei „Sichere Brust-Bauchlage“ bleiben Narkosedauer und „Letzte Messung“ stehen (abgeblendet mit ■), keine Rot-Erinnerung mehr.
+
 ## v23
 - Ereignisse nicht mehr in den Einstellungen konfigurierbar.
 - Eingriff „Zahn-OP“ auswählbar: Ereignisse dann mit Quadranten Q1–Q4 (Mehrfachauswahl) kombiniert mit ZSE, Zahn-Ex, Naht oder Lokalanästhesie; ohne OP-Beginn.
