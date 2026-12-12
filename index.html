@@ -203,7 +203,7 @@ main{max-width:1240px;margin:auto;padding:16px}
     <div class="edact"><button id="cancel" hidden>Abbrechen</button><button id="del" hidden>Zeile löschen</button></div>
   </div>
   <div class="card" id="infcard">
-    <div class="th"><h2>Infusionen</h2><button class="pri" id="dtibtn" aria-expanded="false">DTI hinzufügen</button></div>
+    <div class="th"><h2>Infusionen</h2><button class="pri" id="dtibtn" aria-expanded="false">+ DTI</button></div>
     <div id="infrun"></div>
     <div id="infform">
       <div class="infg">
@@ -233,7 +233,7 @@ main{max-width:1240px;margin:auto;padding:16px}
   </div>
   <div class="card" id="medcard"><div class="th"><h2>Medikamente während der Narkose</h2><button class="pri" id="intbtn" aria-expanded="false">+ Medikament</button></div><div id="m-int" class="closed"></div></div>
   <div class="card">
-    <div class="th"><div class="tl"><h2>Messungen</h2><button class="x ico" id="bigbtn" aria-pressed="false" aria-label="Tabelle vergrößern" title="Tabelle vergrößern"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div><div class="edact" style="margin:0"><button class="pri" id="evbtn" aria-expanded="false">Ereignis eintragen</button><button id="chartbtn" aria-expanded="false">Kurve anzeigen</button></div></div>
+    <div class="th"><div class="tl"><h2>Messungen</h2><button class="x ico" id="bigbtn" aria-pressed="false" aria-label="Tabelle vergrößern" title="Tabelle vergrößern"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div><div class="edact" style="margin:0"><button class="pri" id="evbtn" aria-expanded="false">+ Ereignis</button><button id="chartbtn" aria-expanded="false">Kurve anzeigen</button></div></div>
     <div id="evbox" hidden>
       <div class="ev" id="evb"></div>
       <div class="edact" style="margin:8px 0 12px"><input id="evtxt" placeholder="Freitext, z. B. Blutung" style="flex:1"><button id="evadd">Eintragen</button></div>
@@ -303,7 +303,7 @@ main{max-width:1240px;margin:auto;padding:16px}
     <div class="edact"><button id="soladd">Lösung hinzufügen</button></div>
   </div>
   <div class="card"><h2>Ereignisse</h2>
-    <p class="proto">Diese Knöpfe erscheinen im Verlauf unter „Ereignis eintragen“. Reihenfolge mit ↑ ändern.</p>
+    <p class="proto">Diese Knöpfe erscheinen im Verlauf unter „+ Ereignis“. Reihenfolge mit ↑ ändern.</p>
     <div id="evcfg"></div>
     <div class="edact"><button id="evcadd">Ereignis hinzufügen</button><button id="evcdef">Standard wiederherstellen</button></div>
   </div>
@@ -482,7 +482,7 @@ $('#soladd').onclick=()=>{C.sols.push('');saveC();renderSol();[...$$('#solcfg in
 const addEv=text=>{const t=Date.now();S.ev.push({t,text});
  if(text==='Iso aus'&&!S.a.ende)S.a.ende=hm(t);if(text==='Extubation'&&!S.a.extub)S.a.extub=hm(t);if(text==='Sichere Brust-Bauchlage'&&!S.a.bbl)S.a.bbl=hm(t);if(text==='Intubation'&&!S.i.tubzeit)S.i.tubzeit=hm(t);
  save();bindAll();renderTable();tick()};
-const evShow=o=>{if(o)dShow(false);$('#evbox').hidden=!o;$('#evbtn').setAttribute('aria-expanded',o);$('#evbtn').textContent=o?'Schließen':'Ereignis eintragen'};
+const evShow=o=>{if(o)dShow(false);$('#evbox').hidden=!o;$('#evbtn').setAttribute('aria-expanded',o);$('#evbtn').textContent=o?'Schließen':'+ Ereignis'};
 $('#evbtn').onclick=()=>evShow($('#evbox').hidden);
 $('#evb').onclick=e=>{const b=e.target.closest('button');if(b){addEv(b.dataset.ev);evShow(false)}};
 $('#evadd').onclick=()=>{const v=$('#evtxt').value.trim();if(v){addEv(v);$('#evtxt').value='';evShow(false)}};
@@ -535,7 +535,7 @@ $('#rbody').onclick=e=>{const i=e.target.dataset.take;if(i==null)return;const z=
 /* Dauertropfe */
 let dtiEdit=null;
 const dtiCur=d=>d.ch[d.ch.length-1];
-const dShow=o=>{$('#dtibox').hidden=!o;$('#dtibtn').setAttribute('aria-expanded',o);$('#dtibtn').textContent=o?'DTI schließen':'DTI hinzufügen'};
+const dShow=o=>{$('#dtibox').hidden=!o;$('#dtibtn').setAttribute('aria-expanded',o);$('#dtibtn').textContent=o?'Schließen':'+ DTI'};
 function openDti(id,z){dtiEdit=id;const d=id!=null?S.dti.find(x=>x.id===id):null,c=d?dtiCur(d):null;
  const t=tab(),names=[...new Set((t?[t]:Object.values(window.DOSEN||{})).flatMap(tt=>tt.zeilen.filter(isDti).map(z=>z.w)))];
  $('#dl-dti').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');

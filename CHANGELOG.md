@@ -2,6 +2,9 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v21
+- Knöpfe vereinheitlicht: „+ DTI“ und „+ Ereignis“ (geöffnet jeweils „Schließen“).
+
 ## v20 – 12.12.2026
 - Medikamente während der Narkose: Eingabe nur noch auf Knopfdruck („+ Medikament“), Liste in voller Breite.
 
