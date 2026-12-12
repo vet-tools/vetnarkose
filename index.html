@@ -123,12 +123,12 @@ main{max-width:1240px;margin:auto;padding:16px}
 .vals{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 .vals input{font-size:22px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;min-height:48px;padding:4px}
 .c-hf input{background:var(--hf)}.c-co input{background:var(--co)}.c-tp input{background:var(--tp)}.c-map input{background:var(--map)}
-.more{display:grid;grid-template-columns:repeat(2,minmax(0,.8fr)) minmax(0,1.1fr) minmax(0,1fr) 5.5em minmax(0,1fr) 7.5em minmax(0,1.8fr) auto;gap:8px;margin-top:10px;align-items:end}
+.more{display:grid;grid-template-columns:repeat(2,minmax(0,.8fr)) minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) 7.5em minmax(0,1.8fr) auto;gap:8px;margin-top:10px;align-items:end}
 .more .pri{min-height:44px;padding:8px 20px}
 #entry h2{font-size:17px;margin-bottom:8px}#entry{padding:12px 16px}
 .edact{display:flex;gap:8px;margin-top:8px}
-@media(max-width:1100px){.more{grid-template-columns:repeat(5,minmax(0,1fr))}.more>:nth-child(8){grid-column:span 2}}
-@media(max-width:700px){.vals{grid-template-columns:repeat(4,minmax(0,1fr))}.more{grid-template-columns:repeat(2,minmax(0,1fr))}.more>:nth-child(8){grid-column:span 2}}
+@media(max-width:1100px){.more{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.vals{grid-template-columns:repeat(4,minmax(0,1fr))}.more{grid-template-columns:repeat(2,minmax(0,1fr))}.more>:nth-child(7){grid-column:span 2}}
 #m-int{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0 20px;align-items:start}
 #m-int .medlist{grid-row:1/span 3;margin:0;max-height:220px;overflow-y:auto}
 #m-int>:not(.medlist){grid-column:2}
@@ -156,7 +156,10 @@ main{max-width:1240px;margin:auto;padding:16px}
 .editing{outline:3px solid var(--acc);outline-offset:-3px}
 .dtig{display:grid;grid-template-columns:minmax(0,2fr) repeat(5,minmax(0,1fr)) auto;gap:8px;align-items:end}
 @media(max-width:1000px){.dtig{grid-template-columns:repeat(3,minmax(0,1fr))}.dtig>:first-child{grid-column:span 3}}
-#dtirun{display:grid;gap:6px;margin-bottom:10px}
+#dtirun,#infrun{display:grid;gap:6px;margin-bottom:10px}#dtirun:empty,#infrun:empty{display:none}
+.infg{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto auto;gap:8px;align-items:end}
+@media(max-width:800px){.infg{grid-template-columns:repeat(3,minmax(0,1fr))}.infg>:first-child{grid-column:span 3}}
+#dtibox{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
 .dr{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:var(--zone);border-radius:8px;padding:6px 10px}
 .dr b{min-width:6em}.dr span{flex:1;font-variant-numeric:tabular-nums}
 .hint{display:block;margin-top:2px}.warn{color:#b45309;font-weight:600}
@@ -178,7 +181,6 @@ main{max-width:1240px;margin:auto;padding:16px}
       <div><label>Palpebralr.</label><select id="f-palp"><option></option><option>+</option><option value="-">–</option></select></div>
       <div><label>Atmung</label><select id="f-atm"><option></option><option>Spontan</option><option>VS</option><option>VCV</option><option>PCV</option><option>SIMV</option></select></div>
       <div><label>Warmluft</label><select id="f-warm"><option></option><option>Aus</option><option>Kalt</option><option value="37">37 °C</option><option value="40">40 °C</option><option value="43">43 °C</option></select></div>
-      <div><label>Infusion</label><input id="f-inf" inputmode="numeric" maxlength="4"></div>
       <div><label>Lage</label><select id="f-lage"><option></option><option>Rücken</option><option>Brust</option><option>Seite li.</option><option>Seite re.</option></select></div>
       <div><label>Uhrzeit</label><input id="f-time" type="time" title="leer = jetzt"></div>
       <div><label>Eingriff / Bemerkung</label><input id="f-ein"></div>
@@ -186,27 +188,42 @@ main{max-width:1240px;margin:auto;padding:16px}
     </div>
     <div class="edact"><button id="cancel" hidden>Abbrechen</button><button id="del" hidden>Zeile löschen</button></div>
   </div>
+  <div class="card" id="infcard">
+    <div class="th"><h2>Infusionen</h2><button class="pri" id="dtibtn" aria-expanded="false">DTI hinzufügen</button></div>
+    <div id="infrun"></div>
+    <div id="infform">
+      <div class="infg">
+        <div><label>Infusion</label><input id="i-n" list="dl-inf" autocomplete="off" placeholder="z. B. Vollelektrolytlösung"><datalist id="dl-inf"><option value="Vollelektrolytlösung"><option value="Ringer-Laktat"><option value="NaCl 0,9 %"><option value="Glucose 5 %"></datalist></div>
+        <div><label>Rate ml/h</label><input id="i-r" inputmode="decimal"></div>
+        <div><label>ml/kg/h</label><input id="i-k" inputmode="decimal"></div>
+        <div><label>Uhrzeit (leer = jetzt)</label><input id="i-t" type="time"></div>
+        <button class="pri" id="i-ok">Starten</button>
+        <button id="i-x" hidden>Abbrechen</button>
+      </div>
+      <div class="calc" id="i-hint"></div>
+    </div>
+      <div id="dtibox" hidden>
+        <div class="dtig">
+          <div><label>Dauertropf (Auswahl oder Freitext)</label><input id="d-n" list="dl-dti" autocomplete="off"><datalist id="dl-dti"></datalist></div>
+          <div><label>Konzentration mg/ml</label><input id="d-c" inputmode="decimal"></div>
+          <div><label>Einheit</label><select id="d-u"><option value="min">mg/kg/min</option><option value="h">mg/kg/h</option></select></div>
+          <div><label>Dosis</label><input id="d-d" inputmode="decimal"></div>
+          <div><label>Rate ml/h</label><input id="d-r" inputmode="decimal"></div>
+          <div><label>Uhrzeit (leer = jetzt)</label><input id="d-t" type="time"></div>
+        <button class="pri" id="d-ok">Starten</button>
+      </div>
+        <div class="calc" id="d-hint"></div>
+        <div class="edact" style="margin:0 0 12px"><button id="d-x">Abbrechen</button><button id="d-del" hidden>DTI löschen</button></div>
+      </div>
+      <div id="dtirun"></div>
+  </div>
   <div class="card"><h2>Medikament während der Narkose</h2><div id="m-int"></div></div>
   <div class="card">
-    <div class="th"><h2>Messungen</h2><div class="edact" style="margin:0"><button class="pri" id="evbtn" aria-expanded="false">Ereignis eintragen</button><button class="pri" id="dtibtn" aria-expanded="false">DTI hinzufügen</button><button id="chartbtn" aria-expanded="false">Kurve anzeigen</button></div></div>
+    <div class="th"><h2>Messungen</h2><div class="edact" style="margin:0"><button class="pri" id="evbtn" aria-expanded="false">Ereignis eintragen</button><button id="chartbtn" aria-expanded="false">Kurve anzeigen</button></div></div>
     <div id="evbox" hidden>
       <div class="ev" id="evb"></div>
       <div class="edact" style="margin:8px 0 12px"><input id="evtxt" placeholder="Freitext, z. B. Blutung" style="flex:1"><button id="evadd">Eintragen</button></div>
     </div>
-    <div id="dtibox" hidden>
-      <div class="dtig">
-        <div><label>Dauertropf (Auswahl oder Freitext)</label><input id="d-n" list="dl-dti" autocomplete="off"><datalist id="dl-dti"></datalist></div>
-        <div><label>Konzentration mg/ml</label><input id="d-c" inputmode="decimal"></div>
-        <div><label>Einheit</label><select id="d-u"><option value="min">mg/kg/min</option><option value="h">mg/kg/h</option></select></div>
-        <div><label>Dosis</label><input id="d-d" inputmode="decimal"></div>
-        <div><label>Rate ml/h</label><input id="d-r" inputmode="decimal"></div>
-        <div><label>Uhrzeit (leer = jetzt)</label><input id="d-t" type="time"></div>
-        <button class="pri" id="d-ok">Starten</button>
-      </div>
-      <div class="calc" id="d-hint"></div>
-      <div class="edact" style="margin:0 0 12px"><button id="d-x">Abbrechen</button><button id="d-del" hidden>DTI löschen</button></div>
-    </div>
-    <div id="dtirun"></div>
     <div id="chartbox" hidden><svg id="chart" role="img" aria-label="Verlaufskurve"></svg></div>
     <p class="proto">Neueste oben. Zum Korrigieren auf eine Zeile tippen.</p>
     <div class="scroll"><table class="vt" id="vt"></table></div>
@@ -282,10 +299,10 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='narko.v1', CKEY='narko.cfg.v3';
 const DEF=()=>[['Butorphanol',10,'pi'],['Buprenorphin',0.3,'pi'],['Methadon',10,'pi'],['Medetomidin',1,'pi'],['Acepromazin',0.5,'pi'],['Midazolam',5,'pei'],['Ketamin',100,'pei'],['Alfaxalon',10,'pei'],['Propofol',10,'ei'],['Maropitant',10,'pi'],['Meloxicam',5,'pi'],['Robenacoxib',20,'pi'],['Metamizol',500,'pi'],['Etamsylat',125,'pi'],['Atropin',0.5,'i'],['Lidocain',10,'i'],['Fentanyl',0.05,'i'],['Adrenalin',1,'i'],['Naloxon',0.4,'i'],['Flumazenil',0.1,'i'],['Calciumgluconat',100,'i'],['Atipamezol',5,'i']].map(([n,c,f])=>({n,c,ph:{pra:f.includes('p'),ein:f.includes('e'),int:f.includes('i')}}));
 const EVENTS=['Narkosebeginn','Intubation','OP-Beginn','OP-Ende','Iso aus','Extubation','Sichere Brust-Bauchlage'];
-const blank=()=>({p:{},v:{},i:{},a:{},meds:[],rows:[],ev:[],dti:[]});
+const blank=()=>({p:{},v:{},i:{},a:{},meds:[],rows:[],ev:[],dti:[],infs:[]});
 const load=(k)=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let S=load(KEY)||blank(), C=load(CKEY);
-S.dti=S.dti||[];
+S.dti=S.dti||[];S.infs=S.infs||[];
 if(!C){const o=load('narko.cfg.v2')||load('narko.cfg.v1');C={drugs:DEF(),intv:o?.intv||5};const names=C.drugs.map(d=>d.n);(o?.drugs||[]).forEach(d=>{if(d.n&&!names.includes(d.n))C.drugs.push({n:d.n,c:d.c,ph:d.ph||{pra:true,ein:true,int:true}})})}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const saveC=()=>{try{localStorage.setItem(CKEY,JSON.stringify(C))}catch(e){}};
@@ -320,7 +337,7 @@ const goTab=n=>$(`nav [data-tab="${n}"]`).click();
 /* Bound fields */
 const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
 const bindAll=()=>$$('[data-b]').forEach(el=>{el.value=get(el.dataset.b)??''});
-document.addEventListener('input',e=>{const b=e.target.dataset?.b;if(!b)return;const[a,k]=b.split('.');S[a][k]=e.target.value;save();head();if(k==='gewicht'||k==='tierart')renderMeds()});
+document.addEventListener('input',e=>{const b=e.target.dataset?.b;if(!b)return;const[a,k]=b.split('.');S[a][k]=e.target.value;save();head();if(k==='gewicht'||k==='tierart'){renderMeds();renderInf();renderDti()}});
 
 /* Header */
 const start=()=>{const e=S.ev.find(x=>x.text==='Narkosebeginn');return e?e.t:(S.rows.length?Math.min(...S.rows.map(r=>r.t)):null)};
@@ -368,11 +385,12 @@ document.addEventListener('click',e=>{const t=e.target;
 });
 
 /* Entry panel */
-const F=['hf','spo2','etco2','fico2','af','temp','map','iso','kiefer','palp','atm','warm','inf'];
+const F=['hf','spo2','etco2','fico2','af','temp','map','iso','kiefer','palp','atm','warm'];
 let editIdx=-1;
 function fill(r){F.forEach(k=>$('#f-'+k).value=r[k]??'');$('#f-lage').value=r.lage||'';$('#f-ein').value=editIdx>=0?(r.ein||''):'';$('#f-time').value=editIdx>=0?hm(r.t):''}
 function setEdit(i){editIdx=i;const on=i>=0;$('#entryh').textContent=on?'Messung '+hm(S.rows[i].t)+' korrigieren':'Neue Messung';$('#add').textContent=on?'Speichern':'Eintragen';$('#cancel').hidden=$('#del').hidden=!on;$('#entry').classList.toggle('editing',on)}
 $('#add').onclick=()=>{const r={};F.forEach(k=>r[k]=$('#f-'+k).value.trim());Object.assign(r,{lage:$('#f-lage').value,ein:$('#f-ein').value.trim()});
+ if(editIdx>=0)r.inf=S.rows[editIdx].inf;else{const ci=S.infs.find(x=>x.stop==null);r.inf=ci?fmt(ci.ch[ci.ch.length-1].r,1):''}
  if(editIdx>=0){r.t=fromHM($('#f-time').value,S.rows[editIdx].t);S.rows[editIdx]=r}else{r.t=$('#f-time').value?fromHM($('#f-time').value):Date.now();S.rows.push(r)}
  S.rows.sort((a,b)=>a.t-b.t);save();const last=S.rows[S.rows.length-1];setEdit(-1);fill(last);renderTable();draw();tick()};
 $('#cancel').onclick=()=>{setEdit(-1);fill(S.rows[S.rows.length-1]||{})};
@@ -390,7 +408,7 @@ $('#evadd').onclick=()=>{const v=$('#evtxt').value.trim();if(v){addEv(v);$('#evt
 
 /* Table */
 const COLS=[['Zeit',''],['HF','hf'],['SpO2',''],['EtCO2','co'],['FiCO2',''],['AF',''],['Temp','tp'],['MAP','map'],['Kief.',''],['Palp.',''],['Atmung',''],['Iso',''],['Infus.',''],['Moeck',''],['Lage',''],['Eingriff','']];
-function timeline(){return [...S.rows.map((r,i)=>({t:r.t,r,i})),...S.ev.map((e,i)=>({t:e.t,e,i})),...S.meds.filter(m=>m.ph==='int').map(m=>({t:m.t,e:{text:`${m.n} ${fmt(m.mg)} mg (${fmt(m.ml)} ml) ${m.r}`}})),...S.dti.flatMap(d=>[...d.ch.map((c,k)=>({t:c.t,e:{text:`DTI ${k?'geändert':'Start'}: ${d.n} ${f4(c.d)} ${UL[d.u]} = ${fmt(c.r,1)} ml/h${k?'':` (${fmt(d.c,4)} mg/ml)`}`}})),...(d.stop!=null?[{t:d.stop,e:{text:`DTI Stopp: ${d.n}`}}]:[])])].sort((a,b)=>a.t-b.t)}
+function timeline(){return [...S.rows.map((r,i)=>({t:r.t,r,i})),...S.ev.map((e,i)=>({t:e.t,e,i})),...S.meds.filter(m=>m.ph==='int').map(m=>({t:m.t,e:{text:`${m.n} ${fmt(m.mg)} mg (${fmt(m.ml)} ml) ${m.r}`}})),...S.dti.flatMap(d=>[...d.ch.map((c,k)=>({t:c.t,e:{text:`DTI ${k?'geändert':'Start'}: ${d.n} ${f4(c.d)} ${UL[d.u]} = ${fmt(c.r,1)} ml/h${k?'':` (${fmt(d.c,4)} mg/ml)`}`}})),...(d.stop!=null?[{t:d.stop,e:{text:`DTI Stopp: ${d.n}`}}]:[])]),...S.infs.flatMap(d=>[...d.ch.map((c,k)=>({t:c.t,e:{text:`Infusion ${k?'geändert':'Start'}: ${d.n?d.n+' ':''}${fmt(c.r,1)} ml/h${kg()?` (${fmt(c.r/kg(),1)} ml/kg/h)`:''}`}})),...(d.stop!=null?[{t:d.stop,e:{text:`Infusion Stopp${d.n?': '+d.n:''}`}}]:[])])].sort((a,b)=>a.t-b.t)}
 function renderTable(){const tl=timeline().reverse();
  $('#vt').innerHTML=`<thead><tr>${COLS.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${tl.map(x=>x.r?`<tr class="r" data-r="${x.i}"><td>${hm(x.t)}</td>${['hf','spo2','etco2','fico2','af','temp','map','kiefer','palp','atm','iso','inf','warm','lage','ein'].map((k,j)=>`<td class="${COLS[j+1][1]}">${esc(x.r[k])}</td>`).join('')}</tr>`:`<tr class="e"><td>${hm(x.t)}</td><td colspan="${COLS.length-1}">${esc(x.e.text)}${x.i!=null?` <button class="x" data-de="${x.i}" aria-label="Ereignis löschen">✕</button>`:''}</td></tr>`).join('')||`<tr class="e"><td colspan="${COLS.length}">Noch keine Messungen.</td></tr>`}</tbody>`}
 $('#vt').onclick=e=>{const d=e.target.dataset.de;if(d!=null){S.ev.splice(+d,1);save();renderTable();return}const tr=e.target.closest('tr.r');if(tr){setEdit(+tr.dataset.r);fill(S.rows[+tr.dataset.r]);$('#entry').scrollIntoView({behavior:'smooth',block:'start'})}};
@@ -463,6 +481,26 @@ $('#d-del').onclick=()=>{S.dti=S.dti.filter(x=>x.id!==dtiEdit);save();dShow(fals
 function renderDti(){$('#dtirun').innerHTML=S.dti.filter(d=>d.stop==null).map(d=>{const c=dtiCur(d);return `<div class="dr"><b>${esc(d.n)}</b><span>${esc(f4(c.d))} ${UL[d.u]} · <strong>${esc(fmt(c.r,1))} ml/h</strong> · ${esc(fmt(d.c,4))} mg/ml · seit ${hm(d.ch[0].t)}</span><button class="x" data-dch="${esc(d.id)}">Ändern</button><button class="x" data-dstop="${esc(d.id)}">Stopp</button></div>`}).join('')}
 $('#dtirun').onclick=e=>{const ch=e.target.dataset.dch,st=e.target.dataset.dstop;if(ch)openDti(ch);if(st){S.dti.find(x=>x.id===st).stop=Date.now();save();renderDti();renderTable()}};
 
+/* Infusion */
+let infEdit=false;
+const infCur=()=>S.infs.find(x=>x.stop==null);
+function renderInf(){const ci=infCur(),w=kg();
+ $('#infrun').innerHTML=ci?(()=>{const c=ci.ch[ci.ch.length-1];return `<div class="dr"><b>Infusion</b><span>${esc(ci.n||'')}${ci.n?' · ':''}<strong>${esc(fmt(c.r,1))} ml/h</strong>${w?' · '+esc(fmt(c.r/w,1))+' ml/kg/h':''} · seit ${hm(ci.ch[0].t)}</span><button class="x" id="i-ch">Ändern</button><button class="x" id="i-stop">Stopp</button></div>`})():'';
+ $('#infform').hidden=!!ci&&!infEdit;$('#i-n').disabled=!!ci;$('#i-ok').textContent=ci?'Rate ändern':'Starten';$('#i-x').hidden=!ci;
+ if(ci){$('#i-n').value=ci.n||''}
+ infHint()}
+function infHint(){const w=kg(),A=window.ALLGEMEIN,r=num($('#i-r').value);let h=w?`Rechner: ${A.infusion[0]}–${A.infusion[1]} ml/kg/h = ${rng([A.infusion[0]*w,A.infusion[1]*w])} ml/h`:'Gewicht fehlt – ml/kg/h kann nicht berechnet werden.';
+ const warn=w&&isFinite(r)&&(r<A.infusion[0]*w*0.995||r>A.infusion[1]*w*1.005)?'Rate liegt außerhalb der Spanne.':'';
+ $('#i-hint').innerHTML=(infCur()&&!infEdit?'':esc(h))+(warn&&(!infCur()||infEdit)?`<span class="hint warn">${esc(warn)}</span>`:'')}
+$('#i-r').oninput=()=>{const w=kg(),r=num($('#i-r').value);$('#i-k').value=w&&isFinite(r)?fmt(r/w,2):'';infHint()};
+$('#i-k').oninput=()=>{const w=kg(),k=num($('#i-k').value);$('#i-r').value=w&&isFinite(k)?fmt(k*w,1):'';infHint()};
+$('#i-ok').onclick=()=>{const r=num($('#i-r').value),tv=$('#i-t').value;if(!isFinite(r)){$('#i-hint').innerHTML='<span class="hint warn">Bitte Rate eintragen.</span>';return}
+ const t=tv?fromHM(tv):Date.now(),ci=infCur();
+ if(ci){ci.ch.push({t,r});ci.ch.sort((a,b)=>a.t-b.t)}else S.infs.push({id:String(Date.now()),n:$('#i-n').value.trim(),ch:[{t,r}],stop:null});
+ infEdit=false;$('#i-t').value='';save();renderInf();renderTable()};
+$('#i-x').onclick=()=>{infEdit=false;renderInf()};
+$('#infrun').onclick=e=>{const ci=infCur();if(!ci)return;if(e.target.id==='i-ch'){infEdit=true;const c=ci.ch[ci.ch.length-1];$('#i-r').value=fmt(c.r,1);$('#i-r').oninput();$('#i-t').value='';renderInf()}if(e.target.id==='i-stop'){ci.stop=Date.now();infEdit=false;$('#i-r').value='';$('#i-k').value='';save();renderInf();renderTable()}};
+
 /* Settings */
 const PHL=[['pra','Prämed.'],['ein','Einl.'],['int','Narkose']];
 function renderDrugs(){$('#drugs').innerHTML=`<div class="dh"><span>Medikament</span><span>mg/ml</span><span>erscheint bei</span><span></span></div>`+C.drugs.map((d,i)=>`<div class="drug"><input data-dn="${i}" value="${esc(d.n)}" aria-label="Name"><input data-dc="${i}" value="${esc(d.c)}" inputmode="decimal" aria-label="mg/ml"><div class="phs">${PHL.map(([k,l])=>`<label><input type="checkbox" data-dp="${i}" data-k="${k}" ${d.ph?.[k]?'checked':''}>${l}</label>`).join('')}</div><button class="x" data-dd="${i}" aria-label="Entfernen">✕</button></div>`).join('')}
@@ -472,7 +510,7 @@ $('#drugadd').onclick=()=>{C.drugs.push({n:'',c:'',ph:{pra:true,ein:true,int:tru
 $('#intv').value=C.intv;$('#intv').oninput=e=>{C.intv=e.target.value;saveC()};
 
 /* Reset */
-let armed=0;$('#reset').onclick=()=>{if(Date.now()-armed<4000){S=blank();save();setEdit(-1);fill({});bindAll();renderMeds();renderTable();renderDti();draw();head();$('#reset').textContent='Neues Protokoll beginnen';armed=0}else{armed=Date.now();$('#reset').textContent='Wirklich löschen? Nochmal tippen';setTimeout(()=>{$('#reset').textContent='Neues Protokoll beginnen'},4000)}};
+let armed=0;$('#reset').onclick=()=>{if(Date.now()-armed<4000){S=blank();save();setEdit(-1);fill({});bindAll();renderMeds();renderTable();renderDti();renderInf();draw();head();$('#reset').textContent='Neues Protokoll beginnen';armed=0}else{armed=Date.now();$('#reset').textContent='Wirklich löschen? Nochmal tippen';setTimeout(()=>{$('#reset').textContent='Neues Protokoll beginnen'},4000)}};
 
 /* PDF */
 let dl=null;if(window.claude?.use)claude.use('downloads').then(x=>dl=x).catch(()=>{});
@@ -487,7 +525,7 @@ function buildPdf(){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',fo
   body:[['Temperament',v.temperament,'Temperatur',v.temp?v.temp+' °C':''],['HF',v.hf,'AF',v.af],['Puls',v.puls,'SH',v.sh],['KFZ',v.kfz,'Hautturgor',v.turgor],['Auskultation',v.ausk,'','']].map(r=>r.map(x=>x||''))});
  const medT=(ph,title)=>{const ms=S.meds.filter(m=>m.ph===ph);if(!ms.length)return;doc.autoTable({theme:'grid',styles:st,headStyles:{fillColor:[18,64,224]},head:[[title,'mg/kg','mg','ml','Route','Zeit']],body:ms.map(m=>[m.n,fmt(m.mgkg,3),fmt(m.mg),fmt(m.ml),m.r,m.t?hm(m.t):'nicht gegeben'])})};
  medT('pra','Prämedikation / Analgesie');medT('ein','Einleitung');medT('int','Medikamente während der Narkose');
- if(S.dti.length)doc.autoTable({theme:'grid',styles:st,headStyles:{fillColor:[18,64,224]},head:[['Dauertropf','mg/ml','Dosis','Rate','ab','Stopp']],body:S.dti.flatMap(d=>d.ch.map((c,k)=>[k?'':d.n,k?'':fmt(d.c,4),f4(c.d)+' '+UL[d.u],fmt(c.r,1)+' ml/h',hm(c.t),k===d.ch.length-1&&d.stop!=null?hm(d.stop):'']))});
+ if(S.dti.length||S.infs.length)doc.autoTable({theme:'grid',styles:st,headStyles:{fillColor:[18,64,224]},head:[['Infusion / Dauertropf','mg/ml','Dosis','Rate','ab','Stopp']],body:[...S.infs.flatMap(d=>d.ch.map((c,k)=>[k?'':('Infusion'+(d.n?': '+d.n:'')),'',kg()?fmt(c.r/kg(),1)+' ml/kg/h':'',fmt(c.r,1)+' ml/h',hm(c.t),k===d.ch.length-1&&d.stop!=null?hm(d.stop):''])),...S.dti.flatMap(d=>d.ch.map((c,k)=>[k?'':d.n,k?'':fmt(d.c,4),f4(c.d)+' '+UL[d.u],fmt(c.r,1)+' ml/h',hm(c.t),k===d.ch.length-1&&d.stop!=null?hm(d.stop):'']))]});
  doc.autoTable({theme:'grid',styles:st,body:[['IV-Katheter: '+[i.pos,i.size].filter(Boolean).join(', '),'Tubus: '+(i.tubus||''),'Intubation: '+(i.tubzeit||'')]]});
  const fills={1:[255,214,245],3:[210,247,210],6:[255,248,201],7:[212,212,255]};
  const body=timeline().map(x=>x.r?[hm(x.t),...['hf','spo2','etco2','fico2','af','temp','map','kiefer','palp','atm','iso','inf','warm','lage','ein'].map(k=>x.r[k]||'')]:[hm(x.t),{content:x.e.text,colSpan:15,styles:{fontStyle:'italic'}}]);
@@ -503,7 +541,7 @@ $('#pdf').onclick=async()=>{const msg=$('#msg');if(!window.jspdf){msg.textConten
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();msg.textContent='PDF erstellt: '+name};
 
 /* Init */
-bindAll();renderMeds();renderTable();renderDti();renderDrugs();fill(S.rows[S.rows.length-1]||{});head();
+bindAll();renderMeds();renderTable();renderDti();renderInf();renderDrugs();fill(S.rows[S.rows.length-1]||{});head();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage?.persist?.()}catch(e){}
 }
