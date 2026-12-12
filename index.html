@@ -117,7 +117,7 @@ main{max-width:1240px;margin:auto;padding:16px}
   <div class="card"><h2>Prämedikation / Analgesie</h2><div id="m-pra"></div></div>
   <div class="card"><h2>Einleitung</h2><div id="m-ein"></div>
     <div class="grid" style="margin-top:12px">
-      <div class="wide"><label>IV-Katheter Position</label><input data-b="i.pos" placeholder="Auswahl oder Freitext"><div class="chips" id="poschips"><button data-pos="VGM re">VGM re</button><button data-pos="VGM li">VGM li</button><button data-pos="HGM re">HGM re</button><button data-pos="HGM li">HGM li</button></div></div>
+      <div><label>IV-Katheter Position</label><input data-b="i.pos" list="dl-pos" autocomplete="off" placeholder="Auswahl oder Freitext"><datalist id="dl-pos"><option value="VGM re"><option value="VGM li"><option value="HGM re"><option value="HGM li"></datalist></div>
       <div><label>IV-Katheter Größe</label><select data-b="i.size"><option></option><option>Violett</option><option>Gelb</option><option>Blau</option><option>Rosa</option></select></div>
       <div><label>Tubusgröße</label><input data-b="i.tubus"></div>
       <div class="wide"><label>Intubation</label><div style="display:flex;gap:8px"><input data-b="i.tubzeit" type="time" style="flex:1"><button class="pri" id="tubnow">Intubiert – jetzt</button></div></div>
@@ -462,9 +462,6 @@ $('#cancel').onclick=()=>{setEdit(-1);fill(S.rows[S.rows.length-1]||{});showEntr
 $('#del').onclick=()=>{S.rows.splice(editIdx,1);save();setEdit(-1);fill(S.rows[S.rows.length-1]||{});renderTable();draw();showEntry(false)};
 
 /* Events */
-const paintPos=()=>$$('#poschips button').forEach(b=>b.setAttribute('aria-pressed',S.i.pos===b.dataset.pos));
-$('#poschips').onclick=e=>{const p=e.target.dataset.pos;if(!p)return;S.i.pos=S.i.pos===p?'':p;save();bindAll();paintPos()};
-document.addEventListener('input',e=>{if(e.target.dataset?.b==='i.pos')paintPos()});
 $('#tubnow').onclick=()=>{S.i.tubzeit=hm(Date.now());save();bindAll();renderTable()};
 const renderEvb=()=>{$('#evb').innerHTML=C.events.filter(Boolean).map(e=>`<button data-ev="${esc(e)}">${esc(e)}</button>`).join('')};renderEvb();
 function renderEvc(){$('#evcfg').innerHTML=C.events.map((e,i)=>`<div class="drug" style="grid-template-columns:minmax(0,1fr) auto auto"><input data-ei="${i}" value="${esc(e)}" aria-label="Ereignis"><button class="x" data-eu="${i}" aria-label="nach oben" ${i?'':'disabled'}>↑</button><button class="x" data-ed="${i}" aria-label="Entfernen">✕</button></div>`).join('')}
@@ -599,7 +596,7 @@ $('#drugadd').onclick=()=>{C.drugs.push({n:'',c:'',ph:{pra:true,ein:true,int:tru
 $('#intv').value=C.intv;$('#intv').oninput=e=>{C.intv=e.target.value;saveC()};
 
 /* Reset */
-let armed=0;$('#reset').onclick=()=>{if(Date.now()-armed<4000){S=blank();save();setEdit(-1);fill({});bindAll();paintPos();renderMeds();renderTable();renderDti();renderInf();draw();head();$('#reset').textContent='Neues Protokoll beginnen';armed=0}else{armed=Date.now();$('#reset').textContent='Wirklich löschen? Nochmal tippen';setTimeout(()=>{$('#reset').textContent='Neues Protokoll beginnen'},4000)}};
+let armed=0;$('#reset').onclick=()=>{if(Date.now()-armed<4000){S=blank();save();setEdit(-1);fill({});bindAll();renderMeds();renderTable();renderDti();renderInf();draw();head();$('#reset').textContent='Neues Protokoll beginnen';armed=0}else{armed=Date.now();$('#reset').textContent='Wirklich löschen? Nochmal tippen';setTimeout(()=>{$('#reset').textContent='Neues Protokoll beginnen'},4000)}};
 
 /* PDF */
 let dl=null;if(window.claude?.use)claude.use('downloads').then(x=>dl=x).catch(()=>{});
@@ -630,7 +627,7 @@ $('#pdf').onclick=async()=>{const msg=$('#msg');if(!window.jspdf){msg.textConten
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();msg.textContent='PDF erstellt: '+name};
 
 /* Init */
-bindAll();paintPos();renderMeds();renderTable();renderDti();renderInf();renderDrugs();renderEvc();renderSol();fill(S.rows[S.rows.length-1]||{});head();
+bindAll();renderMeds();renderTable();renderDti();renderInf();renderDrugs();renderEvc();renderSol();fill(S.rows[S.rows.length-1]||{});head();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage?.persist?.()}catch(e){}
 }
