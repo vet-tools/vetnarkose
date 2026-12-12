@@ -37,6 +37,7 @@ header{background:var(--acc);color:#fff;position:sticky;top:0;z-index:5}
 .chip{background:rgba(255,255,255,.16);border-radius:8px;padding:4px 10px;font-variant-numeric:tabular-nums;font-size:14px}
 .chip b{font-size:17px}
 .chip.due{background:var(--warn)}
+#evb{display:block}.evq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.evq .pkl{width:6.5em;color:var(--mut);font-size:14px}.evq button{flex:1 1 90px}.evq button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 #medcard.fold #m-int{display:none}#medcard:not(.fold) #medcnt{display:none}#medcnt{font-size:15px;font-weight:500;color:var(--mut)}
 #duechip{cursor:pointer}
 .hbtn{background:#fff;color:var(--acc);border:0;font-weight:700;min-height:38px;padding:4px 14px}
@@ -96,7 +97,7 @@ main{max-width:1240px;margin:auto;padding:16px}
       <div><label>Geschlecht</label><select data-b="p.geschl"><option></option><option>männlich</option><option>männlich kastriert</option><option>weiblich</option><option>weiblich kastriert</option></select></div>
       <div><label>Gewicht (kg)</label><input data-b="p.gewicht" inputmode="decimal"></div>
       <div><label>ASA</label><select data-b="p.asa"><option></option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>I E</option><option>II E</option><option>III E</option><option>IV E</option><option>V E</option></select></div>
-      <div class="wide"><label>Eingriff</label><input data-b="p.eingriff"></div>
+      <div class="wide"><label>Eingriff</label><input data-b="p.eingriff" list="dl-eingr" autocomplete="off" placeholder="Auswahl oder Freitext"><datalist id="dl-eingr"><option value="Zahn-OP"></datalist></div>
       <div><label>Operateur</label><input data-b="p.op"></div>
       <div><label>Assistenz</label><input data-b="p.ass"></div>
       <div><label>Narkose</label><input data-b="p.nar"></div>
@@ -303,11 +304,6 @@ main{max-width:1240px;margin:auto;padding:16px}
     <div id="solcfg"></div>
     <div class="edact"><button id="soladd">Lösung hinzufügen</button></div>
   </div>
-  <div class="card"><h2>Ereignisse</h2>
-    <p class="proto">Diese Knöpfe erscheinen im Verlauf unter „+ Ereignis“. Reihenfolge mit ↑ ändern.</p>
-    <div id="evcfg"></div>
-    <div class="edact"><button id="evcadd">Ereignis hinzufügen</button><button id="evcdef">Standard wiederherstellen</button></div>
-  </div>
   <div class="card"><h2>Messintervall</h2>
     <div class="grid"><div><label>Erinnerung nach (Minuten)</label><input id="intv" inputmode="numeric"></div></div>
   </div>
@@ -323,15 +319,12 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='narko.v1', CKEY='narko.cfg.v3';
 const DEF=()=>[['Butorphanol',10,'pi'],['Buprenorphin',0.3,'pi'],['Methadon',10,'pi'],['Medetomidin',1,'pi'],['Acepromazin',0.5,'pi'],['Midazolam',5,'pei'],['Ketamin',100,'pei'],['Alfaxalon',10,'pei'],['Propofol',10,'ei'],['Maropitant',10,'pi'],['Meloxicam',5,'pi'],['Robenacoxib',20,'pi'],['Metamizol',500,'pi'],['Etamsylat',125,'pi'],['Atropin',0.5,'i'],['Lidocain',10,'i'],['Fentanyl',0.05,'i'],['Adrenalin',1,'i'],['Naloxon',0.4,'i'],['Flumazenil',0.1,'i'],['Calciumgluconat',100,'i'],['Atipamezol',5,'i']].map(([n,c,f])=>({n,c,ph:{pra:f.includes('p'),ein:f.includes('e'),int:f.includes('i')}}));
-const EVENTS=()=>['OP-Beginn','ZSE','Zahn-Ex','Lokalanästhesie Q1','Lokalanästhesie Q2','Lokalanästhesie Q3','Lokalanästhesie Q4','OP-Ende','Iso aus','Extubation','Sichere Brust-Bauchlage'];
 const blank=()=>({p:{},v:{},i:{},a:{},meds:[],rows:[],ev:[],dti:[],infs:[]});
 const load=(k)=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let S=load(KEY)||blank(), C=load(CKEY);
 S.dti=S.dti||[];S.infs=S.infs||[];
-if(C&&!C.events)C.events=EVENTS();
 const SOLS=()=>['Sterofundin ISO','Ringer-Laktat','NaCl 0,9 %','Glucose 5 %'];if(C&&!C.sols)C.sols=SOLS();
-if(C&&!C.evNoIntub){C.events=C.events.filter(e=>e!=='Intubation');C.evNoIntub=1}
-if(!C){const o=load('narko.cfg.v2')||load('narko.cfg.v1');C={drugs:DEF(),intv:o?.intv||5,events:EVENTS(),sols:SOLS()};const names=C.drugs.map(d=>d.n);(o?.drugs||[]).forEach(d=>{if(d.n&&!names.includes(d.n))C.drugs.push({n:d.n,c:d.c,ph:d.ph||{pra:true,ein:true,int:true}})})}
+if(!C){const o=load('narko.cfg.v2')||load('narko.cfg.v1');C={drugs:DEF(),intv:o?.intv||5,sols:SOLS()};const names=C.drugs.map(d=>d.n);(o?.drugs||[]).forEach(d=>{if(d.n&&!names.includes(d.n))C.drugs.push({n:d.n,c:d.c,ph:d.ph||{pra:true,ein:true,int:true}})})}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const saveC=()=>{try{localStorage.setItem(CKEY,JSON.stringify(C))}catch(e){}};
 const hm=t=>{if(t==null)return'';const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -382,7 +375,7 @@ $('#bigbtn').onclick=()=>{const on=!document.body.classList.contains('tbig');doc
 /* Bound fields */
 const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
 const bindAll=()=>$$('[data-b]').forEach(el=>{el.value=get(el.dataset.b)??''});
-document.addEventListener('input',e=>{const b=e.target.dataset?.b;if(!b)return;const[a,k]=b.split('.');S[a][k]=e.target.value;save();head();if(k==='gewicht'||k==='tierart'){renderMeds();renderInf();renderDti()}if(k==='tubzeit'||k==='tubus')renderTable()});
+document.addEventListener('input',e=>{const b=e.target.dataset?.b;if(!b)return;const[a,k]=b.split('.');S[a][k]=e.target.value;save();head();if(k==='gewicht'||k==='tierart'){renderMeds();renderInf();renderDti()}if(k==='tubzeit'||k==='tubus')renderTable();if(k==='eingriff')renderEvb()});
 
 /* Header */
 const start=()=>{const ein=S.meds.filter(m=>m.ph==='ein'&&m.t).map(m=>m.t);if(ein.length)return Math.min(...ein);const e=S.ev.find(x=>x.text==='Narkosebeginn');return e?e.t:null};
@@ -474,12 +467,12 @@ $('#del').onclick=()=>{S.rows.splice(editIdx,1);save();setEdit(-1);fill(S.rows[S
 
 /* Events */
 $('#tubnow').onclick=()=>{S.i.tubzeit=hm(Date.now());save();bindAll();renderTable()};
-const renderEvb=()=>{$('#evb').innerHTML=C.events.filter(Boolean).map(e=>`<button data-ev="${esc(e)}">${esc(e)}</button>`).join('')};renderEvb();
-function renderEvc(){$('#evcfg').innerHTML=C.events.map((e,i)=>`<div class="drug" style="grid-template-columns:minmax(0,1fr) auto auto"><input data-ei="${i}" value="${esc(e)}" aria-label="Ereignis"><button class="x" data-eu="${i}" aria-label="nach oben" ${i?'':'disabled'}>↑</button><button class="x" data-ed="${i}" aria-label="Entfernen">✕</button></div>`).join('')}
-$('#evcfg').oninput=e=>{const i=e.target.dataset.ei;if(i!=null){C.events[+i]=e.target.value;saveC();renderEvb()}};
-$('#evcfg').onclick=e=>{const u=e.target.dataset.eu,d=e.target.dataset.ed;if(u!=null&&+u>0){const a=C.events;[a[u-1],a[u]]=[a[u],a[u-1]]}if(d!=null)C.events.splice(+d,1);if(u!=null||d!=null){saveC();renderEvc();renderEvb()}};
-$('#evcadd').onclick=()=>{C.events.push('');saveC();renderEvc();$('#evcfg input:last-of-type')&&[...$$('#evcfg input')].pop().focus()};
-$('#evcdef').onclick=()=>{C.events=EVENTS();saveC();renderEvc();renderEvb()};
+const GEN=['OP-Beginn','OP-Ende','Iso aus','Extubation','Sichere Brust-Bauchlage'],ZAKT=['ZSE','Zahn-Ex','Naht','Lokalanästhesie'];
+const isZahn=()=>/^zahn/i.test((S.p.eingriff||'').trim());
+let qSel=new Set();
+const renderEvb=()=>{const z=isZahn(),b=e=>`<button data-ev="${esc(e)}">${esc(e)}</button>`;
+ $('#evb').innerHTML=(z?`<div class="evq"><span class="pkl">Quadrant</span>${[1,2,3,4].map(q=>`<button data-q="${q}" aria-pressed="${qSel.has(q)}">Q${q}</button>`).join('')}</div><div class="evq"><span class="pkl">Maßnahme</span>${ZAKT.map(a=>`<button class="pri" data-za="${esc(a)}">${esc(a)}</button>`).join('')}</div>`:'')
+  +`<div class="ev">${GEN.filter(e=>!(z&&e==='OP-Beginn')).map(b).join('')}</div>`};renderEvb();
 function renderSol(){$('#solcfg').innerHTML=C.sols.map((e,i)=>`<div class="drug" style="grid-template-columns:minmax(0,1fr) auto auto"><input data-si="${i}" value="${esc(e)}" aria-label="Infusionslösung"><button class="x" data-su="${i}" aria-label="nach oben" ${i?'':'disabled'}>↑</button><button class="x" data-sd="${i}" aria-label="Entfernen">✕</button></div>`).join('');renderSolDl()}
 const renderSolDl=()=>{$('#dl-inf').innerHTML=C.sols.filter(Boolean).map(x=>`<option value="${esc(x)}">`).join('');if(!infCur()&&!$('#i-n').value)$('#i-n').value=C.sols.find(Boolean)||''};
 $('#solcfg').oninput=e=>{const i=e.target.dataset.si;if(i!=null){C.sols[+i]=e.target.value;saveC();renderSolDl()}};
@@ -490,7 +483,10 @@ const addEv=text=>{const t=Date.now();S.ev.push({t,text});
  save();bindAll();renderTable();tick()};
 const evShow=o=>{if(o)dShow(false);$('#evbox').hidden=!o;$('#evbtn').setAttribute('aria-expanded',o);$('#evbtn').textContent=o?'Schließen':'+ Ereignis'};
 $('#evbtn').onclick=()=>evShow($('#evbox').hidden);
-$('#evb').onclick=e=>{const b=e.target.closest('button');if(b){addEv(b.dataset.ev);evShow(false)}};
+$('#evb').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.q){const q=+b.dataset.q;qSel.has(q)?qSel.delete(q):qSel.add(q);renderEvb();return}
+ if(b.dataset.za){const qs=[...qSel].sort();addEv(b.dataset.za+(qs.length?' Q'+qs.join(', Q'):''));evShow(false);return}
+ if(b.dataset.ev){addEv(b.dataset.ev);evShow(false)}};
 $('#evadd').onclick=()=>{const v=$('#evtxt').value.trim();if(v){addEv(v);$('#evtxt').value='';evShow(false)}};
 
 /* Table */
@@ -608,7 +604,7 @@ $('#drugadd').onclick=()=>{C.drugs.push({n:'',c:'',ph:{pra:true,ein:true,int:tru
 $('#intv').value=C.intv;$('#intv').oninput=e=>{C.intv=e.target.value;saveC()};
 
 /* Reset */
-let armed=0;$('#reset').onclick=()=>{if(Date.now()-armed<4000){S=blank();save();setEdit(-1);fill({});bindAll();renderMeds();renderTable();renderDti();renderInf();draw();head();$('#reset').textContent='Neues Protokoll beginnen';armed=0}else{armed=Date.now();$('#reset').textContent='Wirklich löschen? Nochmal tippen';setTimeout(()=>{$('#reset').textContent='Neues Protokoll beginnen'},4000)}};
+let armed=0;$('#reset').onclick=()=>{if(Date.now()-armed<4000){S=blank();save();setEdit(-1);fill({});bindAll();qSel.clear();renderEvb();renderMeds();renderTable();renderDti();renderInf();draw();head();$('#reset').textContent='Neues Protokoll beginnen';armed=0}else{armed=Date.now();$('#reset').textContent='Wirklich löschen? Nochmal tippen';setTimeout(()=>{$('#reset').textContent='Neues Protokoll beginnen'},4000)}};
 
 /* PDF */
 let dl=null;if(window.claude?.use)claude.use('downloads').then(x=>dl=x).catch(()=>{});
@@ -639,7 +635,7 @@ $('#pdf').onclick=async()=>{const msg=$('#msg');if(!window.jspdf){msg.textConten
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();msg.textContent='PDF erstellt: '+name};
 
 /* Init */
-bindAll();renderMeds();renderTable();renderDti();renderInf();renderDrugs();renderEvc();renderSol();fill(S.rows[S.rows.length-1]||{});head();
+bindAll();renderMeds();renderTable();renderDti();renderInf();renderDrugs();renderSol();fill(S.rows[S.rows.length-1]||{});head();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage?.persist?.()}catch(e){}
 }

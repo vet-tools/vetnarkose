@@ -9,7 +9,8 @@ Elektronisches Narkoseprotokoll für Tierarztpraxen – gedacht für ein Tablet 
 - Patient, Team und Voruntersuchung erfassen
 - Prämedikation und Einleitung: Dosis in mg/kg eintragen, mg und ml werden berechnet; erst eintragen, dann beim Geben auf „jetzt“ tippen
 - Verlauf: HF, SpO2, EtCO2, FiCO2, AF, Temperatur, MAP, Iso, Reflexe, Atmung, Warmluft, Infusion, Lage – mit Uhrzeit
-- Ereignisse (Narkosebeginn, Intubation, OP-Beginn …) und Medikamente während der Narkose
+- Ereignisse (OP-Beginn, OP-Ende, Iso aus, Extubation …); bei Zahn-OPs Quadranten Q1–Q4 kombiniert mit ZSE, Zahn-Ex, Naht, Lokalanästhesie
+- Medikamente während der Narkose
 - Dauertropfe (DTI) mit Start, Ratenänderung und Stopp; Rate in ml/h wird aus der Dosis berechnet und umgekehrt
 - Narkoserechner je Tierart (Hund, Katze, Kaninchen, Meerschweinchen) mit Mengen in ml bzw. ml/h, Infusionsrate, O2-Flow, Atemminutenvolumen und Beutelgröße; Hinweis, wenn eine eingetragene Dosis außerhalb der Spanne liegt
 - Erinnerung, wenn die nächste Messung fällig ist

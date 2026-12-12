@@ -2,6 +2,10 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v23
+- Ereignisse nicht mehr in den Einstellungen konfigurierbar.
+- Eingriff „Zahn-OP“ auswählbar: Ereignisse dann mit Quadranten Q1–Q4 (Mehrfachauswahl) kombiniert mit ZSE, Zahn-Ex, Naht oder Lokalanästhesie; ohne OP-Beginn.
+
 ## v22
 - Verlauf: „+ Messung“ zusätzlich neben „+ Ereignis“; Liste „Medikamente während der Narkose“ ein- und ausklappbar (Pfeil), eingeklappt mit Anzahl.
 

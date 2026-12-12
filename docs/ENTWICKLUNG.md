@@ -56,7 +56,7 @@ Das App-Skript ist mit Kommentaren in Abschnitte geteilt:
 | `Header` | `start()` (Narkosebeginn = erstes gegebenes Einleitungsmedikament), `tick()` jede Sekunde |
 | `Medications` | Medikamentenformulare der drei Phasen, `medForm()`, `renderMeds()`, Route vorauswählen, Atipamezol-Vorschlag, Einleitung „jetzt“ mit Mengenabfrage |
 | `Entry panel` | Messeingabe: Felder `F`, Eintragen/Ändern/Löschen |
-| `Events` | Ereignisknöpfe (konfigurierbar), Intubation-Knopf, Einstellungen für Ereignisse und Infusionslösungen |
+| `Events` | Ereignisknöpfe: allgemeine Ereignisse (`GEN`); bei Eingriff „Zahn-OP“ zusätzlich Quadranten Q1–Q4 (Mehrfachauswahl) und Maßnahmen (`ZAKT`), ohne OP-Beginn. Intubation-Knopf, Einstellungen für Infusionslösungen |
 | `Table` | `timeline()` (alle Einträge zeitlich sortiert), dynamische DTI-Spalten (`tcols()`, `dtiRateAt()`), `renderTable()` |
 | `Chart` | Verlaufskurve (SVG), nur auf Knopfdruck sichtbar |
 | `Rechner` | `renderRec()`, „Übernehmen“ in Medikamentenformular bzw. DTI |
@@ -101,9 +101,7 @@ Ein einziges laufendes Protokoll pro Gerät, als JSON-Objekt `S`:
 {
   drugs:  [ { n, c, ph: { pra, ein, int } } ],   // Medikamentenliste mit Konzentration mg/ml und Phasen
   intv:   5,                                      // Messintervall in Minuten
-  events: [ 'OP-Beginn', 'ZSE', … ],              // Ereignisknöpfe
-  sols:   [ 'Sterofundin ISO', … ],               // Infusionslösungen, die erste ist vorausgewählt
-  evNoIntub: 1                                    // Migrationsmerker
+  sols:   [ 'Sterofundin ISO', … ]                // Infusionslösungen, die erste ist vorausgewählt
 }
 ```
 
