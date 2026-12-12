@@ -163,6 +163,11 @@ main{max-width:1240px;margin:auto;padding:16px}
 .dr{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:var(--zone);border-radius:8px;padding:6px 10px}
 .dr b{min-width:6em}.dr span{flex:1;font-variant-numeric:tabular-nums}
 .hint{display:block;margin-top:2px}.warn{color:#b45309;font-weight:600}
+.pick:empty{display:none}
+.pk{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;background:var(--zone);border-radius:8px;padding:6px 12px}
+.pk input[type=range]{flex:1 1 220px;min-height:44px;accent-color:var(--acc);padding:0;border:0;background:none}
+.pk output{font-weight:700;color:var(--ink);min-width:11em}.pk .pkl{color:var(--mut)}
+.pkone{margin-top:8px;background:var(--acc)!important;color:#fff;border-color:var(--acc)!important}
 </style>
 <section class="tab" id="t-ver">
   <div class="card" id="entry"><h2 id="entryh">Neue Messung</h2>
@@ -200,7 +205,7 @@ main{max-width:1240px;margin:auto;padding:16px}
         <button class="pri" id="i-ok">Starten</button>
         <button id="i-x" hidden>Abbrechen</button>
       </div>
-      <div class="calc" id="i-hint"></div>
+      <div class="calc" id="i-hint"></div><div class="pick" id="i-pick"></div>
     </div>
       <div id="dtibox" hidden>
         <div class="dtig">
@@ -212,7 +217,7 @@ main{max-width:1240px;margin:auto;padding:16px}
           <div><label>Uhrzeit (leer = jetzt)</label><input id="d-t" type="time"></div>
         <button class="pri" id="d-ok">Starten</button>
       </div>
-        <div class="calc" id="d-hint"></div>
+        <div class="calc" id="d-hint"></div><div class="pick" id="d-pick"></div>
         <div class="edact" style="margin:0 0 12px"><button id="d-x">Abbrechen</button><button id="d-del" hidden>DTI löschen</button></div>
       </div>
       <div id="dtirun"></div>
@@ -313,6 +318,17 @@ const bytime=(a,b)=>(a.t??9e15)-(b.t??9e15);
 const fmt=(v,d=2)=>isFinite(v)?(+v).toLocaleString('de-DE',{useGrouping:false,maximumFractionDigits:d}):'';
 const fmtS=v=>!isFinite(v)?'':fmt(v,Math.abs(v)<0.1?3:Math.abs(v)<100?2:1);
 
+/* Dosis übernehmen: Knopf (fester Wert) oder Schieberegler (Spanne) */
+const niceStep=x=>{if(!(x>0))return 'any';const p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p};
+function setupPick(el,key,o){
+ if(el.dataset.key!==key){el.dataset.key=key;
+  el.innerHTML=o.hi==null?`<button class="x pkone">Übernehmen: ${esc(o.label(o.lo))}</button>`:`<div class="pk"><span class="pkl">${esc(o.title||'Dosis wählen')}</span><span>${esc(f4(o.lo))}</span><input type="range" min="${o.lo}" max="${o.hi}" step="${niceStep((o.hi-o.lo)/40)}" aria-label="Dosis wählen"><span>${esc(f4(o.hi))}</span><output></output></div>`;
+  const s=el.querySelector('input'),b=el.querySelector('button');
+  if(b)b.onclick=()=>el._o.apply(el._o.lo);
+  if(s)s.oninput=()=>{el.querySelector('output').textContent=el._o.label(+s.value);el._o.apply(+s.value)}}
+ el._o=o;const s=el.querySelector('input');
+ if(s&&document.activeElement!==s){const v=isFinite(o.cur)?Math.min(o.hi,Math.max(o.lo,o.cur)):o.lo;s.value=v;el.querySelector('output').textContent=isFinite(o.cur)?o.label(+s.value):''}}
+
 /* Dosistabellen */
 const SPK={Hund:'hund',Katze:'katze',Kaninchen:'kaninchen',Meerschweinchen:'meerschweinchen'};
 const tab=()=>window.DOSEN?.[SPK[S.p.tierart]]||null;
@@ -360,7 +376,7 @@ function medForm(ph){const e=editMed>=0&&S.meds[editMed]?.ph===ph?S.meds[editMed
   <div><label>Route</label><select class="m-r">${['i.v.','i.m.','s.c.','p.o.','andere'].map(r=>`<option${e?.r===r?' selected':''}>${r}</option>`).join('')}</select></div>
   <div><label>${ph==='int'?'Uhrzeit (leer = jetzt)':'Gegeben um (leer = später)'}</label><input class="m-t" type="time" value="${e?hm(e.t):''}"></div>
   <button class="pri m-add">${e?'Speichern':ph==='int'?'Gegeben':'Eintragen'}</button>
- </div>${e?'<div class="edact"><button data-mc="1">Abbrechen</button></div>':''}<div class="calc"></div>`}
+ </div>${e?'<div class="edact"><button data-mc="1">Abbrechen</button></div>':''}<div class="calc"><div class="ctext"></div><div class="pick"></div></div>`}
 function renderMeds(){[['pra','#m-pra'],['ein','#m-ein'],['int','#m-int']].forEach(([ph,s])=>$(s).innerHTML=medForm(ph))}
 const conc=n=>{const d=C.drugs.find(d=>d.n===n);if(d&&num(d.c))return num(d.c);const z=rowsFor(n,false).find(z=>z.u!=='max');return z?z.c:NaN};
 document.addEventListener('input',e=>{const row=e.target.closest('.medrow');if(!row)return;
@@ -371,7 +387,13 @@ document.addEventListener('input',e=>{const row=e.target.closest('.medrow');if(!
  const nm=row.querySelector('.m-n').value.trim(),box=row.parentElement.querySelector('.calc');
  const base=!w?'Gewicht fehlt – mg/kg kann nicht umgerechnet werden.':(c?`Konzentration ${fmt(c,3)} mg/ml`:(nm?'Keine Konzentration hinterlegt – ml bitte selbst eintragen.':''));
  const h=medHint(nm,row.querySelector('.m-r').value,num(mg.value));
- box.innerHTML=esc(base)+(h?`<span class="hint">${esc(h.txt)}</span>`:'')+(h?.warn?`<span class="hint warn">${esc(h.warn)}</span>`:'')});
+ box.querySelector('.ctext').innerHTML=esc(base)+(h?`<span class="hint">${esc(h.txt)}</span>`:'')+(h?.warn?`<span class="hint warn">${esc(h.warn)}</span>`:'');
+ const route=row.querySelector('.m-r').value,z=rowsFor(nm,false).find(z=>z.r===route&&z.u!=='max'),pk=box.querySelector('.pick');
+ if(!z||!w){pk.innerHTML='';pk.dataset.key='';return}
+ const cc=isFinite(c)&&c?c:z.c,toMg=v=>z.u==='m2'?v*bsa(w):v*w;
+ setupPick(pk,[nm,route,w,cc].join('|'),{lo:z.lo,hi:z.hi,cur:z.u==='m2'?num(mg.value)/bsa(w):num(k.value),
+  label:v=>`${f4(v)} ${UL[z.u||'kg']} = ${fmtS(toMg(v)/cc)} ml`,
+  apply:v=>{if(z.u==='m2'){mg.value=fmt(toMg(v),4);mg.dispatchEvent(new Event('input',{bubbles:true}))}else{k.value=fmt(v,4);k.dispatchEvent(new Event('input',{bubbles:true}))}}})});
 document.addEventListener('change',e=>{if(e.target.classList?.contains('m-n'))e.target.dispatchEvent(new Event('input',{bubbles:true}))});
 document.addEventListener('click',e=>{const t=e.target;
  if(t.classList.contains('m-add')){const row=t.closest('.medrow'),q=s=>row.querySelector(s).value;if(!q('.m-n').trim())return;
@@ -464,7 +486,10 @@ function dtiHint(){const w=kg(),n=$('#d-n').value.trim(),d=num($('#d-d').value);
  if(z){h+=`Rechner (${tab().name}): ${rng([z.lo,z.hi],f4)} ${UL[z.u||'kg']}${w?` = ${rng(amount(z,w).ml)} ml/h bei ${fmt(z.c,4)} mg/ml`:''}`;
   if(isFinite(d)&&z.u===$('#d-u').value&&(d<z.lo*0.995||d>(z.hi??z.lo)*1.005))warn='Dosis liegt außerhalb der Spanne.';
   if(num($('#d-c').value)!==z.c)warn+=(warn?' ':'')+'Konzentration weicht vom Rechner ab.'}
- $('#d-hint').innerHTML=esc(h)+(warn?`<span class="hint warn">${esc(warn)}</span>`:'')}
+ $('#d-hint').innerHTML=esc(h)+(warn?`<span class="hint warn">${esc(warn)}</span>`:'');
+ const pk=$('#d-pick'),c=num($('#d-c').value),zz=rowsFor(n,true).find(z=>z.u===$('#d-u').value);
+ if(!zz||!w||!c){pk.innerHTML='';pk.dataset.key='';return}
+ setupPick(pk,[n,zz.u,w,c].join('|'),{lo:zz.lo,hi:zz.hi,cur:d,label:v=>`${f4(v)} ${UL[zz.u]} = ${fmt(v*w*perU()/c,2)} ml/h`,apply:v=>{$('#d-d').value=f4(v);dRate()}})}
 function dRate(){const w=kg(),c=num($('#d-c').value),d=num($('#d-d').value);if(w&&c&&isFinite(d))$('#d-r').value=fmt(d*w*perU()/c,2);dtiHint()}
 $('#d-n').oninput=()=>{const z=rowsFor($('#d-n').value,true)[0];if(z){$('#d-c').value=fmt(z.c,5);$('#d-u').value=z.u}dRate()};
 $('#d-c').oninput=dRate;$('#d-u').onchange=dRate;$('#d-d').oninput=dRate;
@@ -491,7 +516,9 @@ function renderInf(){const ci=infCur(),w=kg();
  infHint()}
 function infHint(){const w=kg(),A=window.ALLGEMEIN,r=num($('#i-r').value);let h=w?`Rechner: ${A.infusion[0]}–${A.infusion[1]} ml/kg/h = ${rng([A.infusion[0]*w,A.infusion[1]*w])} ml/h`:'Gewicht fehlt – ml/kg/h kann nicht berechnet werden.';
  const warn=w&&isFinite(r)&&(r<A.infusion[0]*w*0.995||r>A.infusion[1]*w*1.005)?'Rate liegt außerhalb der Spanne.':'';
- $('#i-hint').innerHTML=(infCur()&&!infEdit?'':esc(h))+(warn&&(!infCur()||infEdit)?`<span class="hint warn">${esc(warn)}</span>`:'')}
+ $('#i-hint').innerHTML=(infCur()&&!infEdit?'':esc(h))+(warn&&(!infCur()||infEdit)?`<span class="hint warn">${esc(warn)}</span>`:'');
+ const pk=$('#i-pick');if(!w){pk.innerHTML='';pk.dataset.key='';return}
+ setupPick(pk,'inf|'+w,{title:'Rate wählen',lo:A.infusion[0],hi:A.infusion[1],cur:num($('#i-k').value),label:v=>`${fmt(v,2)} ml/kg/h = ${fmt(v*w,1)} ml/h`,apply:v=>{$('#i-k').value=fmt(v,2);$('#i-k').oninput()}})}
 $('#i-r').oninput=()=>{const w=kg(),r=num($('#i-r').value);$('#i-k').value=w&&isFinite(r)?fmt(r/w,2):'';infHint()};
 $('#i-k').oninput=()=>{const w=kg(),k=num($('#i-k').value);$('#i-r').value=w&&isFinite(k)?fmt(k*w,1):'';infHint()};
 $('#i-ok').onclick=()=>{const r=num($('#i-r').value),tv=$('#i-t').value;if(!isFinite(r)){$('#i-hint').innerHTML='<span class="hint warn">Bitte Rate eintragen.</span>';return}
