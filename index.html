@@ -569,6 +569,7 @@ $('#dtirun').onclick=e=>{const ch=e.target.dataset.dch,st=e.target.dataset.dstop
 let infEdit=false;
 const infCur=()=>S.infs.find(x=>x.stop==null);
 function renderInf(){const ci=infCur(),w=kg();
+ if(!ci&&w){const A=window.ALLGEMEIN;if(!$('#i-k').value)$('#i-k').value=fmt(A.infusion[1],2);$('#i-r').value=fmt(num($('#i-k').value)*w,1)}
  $('#infrun').innerHTML=ci?(()=>{const c=ci.ch[ci.ch.length-1];return `<div class="dr"><b>Infusion</b><span>${esc(ci.n||'')}${ci.n?' · ':''}<strong>${esc(fmt(c.r,1))} ml/h</strong>${w?' · '+esc(fmt(c.r/w,1))+' ml/kg/h':''} · seit ${hm(ci.ch[0].t)}</span><button class="x" id="i-ch">Ändern</button><button class="x" id="i-stop">Stopp</button></div>`})():'';
  $('#infform').hidden=!!ci&&!infEdit;$('#i-n').disabled=!!ci;$('#i-ok').textContent=ci?'Rate ändern':'Starten';$('#i-x').hidden=!ci;
  if(ci){$('#i-n').value=ci.n||''}
