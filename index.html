@@ -37,6 +37,7 @@ header{background:var(--acc);color:#fff;position:sticky;top:0;z-index:5}
 .chip{background:rgba(255,255,255,.16);border-radius:8px;padding:4px 10px;font-variant-numeric:tabular-nums;font-size:14px}
 .chip b{font-size:17px}
 .chip.due{background:var(--warn)}
+#medcard.fold #m-int{display:none}#medcard:not(.fold) #medcnt{display:none}#medcnt{font-size:15px;font-weight:500;color:var(--mut)}
 #duechip{cursor:pointer}
 .hbtn{background:#fff;color:var(--acc);border:0;font-weight:700;min-height:38px;padding:4px 14px}
 .hbtn[hidden]{display:none}
@@ -231,9 +232,9 @@ main{max-width:1240px;margin:auto;padding:16px}
       </div>
       <div id="dtirun"></div>
   </div>
-  <div class="card" id="medcard"><div class="th"><h2>Medikamente während der Narkose</h2><button class="pri" id="intbtn" aria-expanded="false">+ Medikament</button></div><div id="m-int" class="closed"></div></div>
+  <div class="card" id="medcard"><div class="th"><div class="tl"><h2>Medikamente während der Narkose <span id="medcnt" class="pkl"></span></h2><button class="x ico" id="medfold" aria-expanded="true" aria-label="Liste einklappen" title="Liste einklappen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div><button class="pri" id="intbtn" aria-expanded="false">+ Medikament</button></div><div id="m-int" class="closed"></div></div>
   <div class="card">
-    <div class="th"><div class="tl"><h2>Messungen</h2><button class="x ico" id="bigbtn" aria-pressed="false" aria-label="Tabelle vergrößern" title="Tabelle vergrößern"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div><div class="edact" style="margin:0"><button class="pri" id="evbtn" aria-expanded="false">+ Ereignis</button><button id="chartbtn" aria-expanded="false">Kurve anzeigen</button></div></div>
+    <div class="th"><div class="tl"><h2>Messungen</h2><button class="x ico" id="bigbtn" aria-pressed="false" aria-label="Tabelle vergrößern" title="Tabelle vergrößern"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div><div class="edact" style="margin:0"><button class="pri" id="mbtn2" aria-expanded="false">+ Messung</button><button class="pri" id="evbtn" aria-expanded="false">+ Ereignis</button><button id="chartbtn" aria-expanded="false">Kurve anzeigen</button></div></div>
     <div id="evbox" hidden>
       <div class="ev" id="evb"></div>
       <div class="edact" style="margin:8px 0 12px"><input id="evtxt" placeholder="Freitext, z. B. Blutung" style="flex:1"><button id="evadd">Eintragen</button></div>
@@ -372,8 +373,9 @@ function medHint(name,route,mg){const t=tab(),w=kg(),rows=rowsFor(name,false);if
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.tab));$('#mbtn').hidden=b.dataset.tab!=='ver';if(b.dataset.tab==='ver')draw();if(b.dataset.tab==='rec')renderRec()});
 const goTab=n=>$(`nav [data-tab="${n}"]`).click();
 const curTab=()=>$('nav [aria-selected=true]')?.dataset.tab;
-function showEntry(o){$('#entry').classList.toggle('hide',!o);$('#mbtn').setAttribute('aria-expanded',o);$('#mbtn').textContent=o?'Messung schließen':'+ Messung';if(o){window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#f-hf').focus({preventScroll:true}),250)}}
+function showEntry(o){$('#entry').classList.toggle('hide',!o);['#mbtn','#mbtn2'].forEach(x=>{$(x).setAttribute('aria-expanded',o);$(x).textContent=o?'Messung schließen':'+ Messung'});if(o){window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#f-hf').focus({preventScroll:true}),250)}}
 $('#mbtn').onclick=()=>{if(curTab()!=='ver')goTab('ver');const o=$('#entry').classList.contains('hide');if(!o&&editIdx>=0){$('#cancel').click();return}showEntry(o)};
+$('#mbtn2').onclick=()=>$('#mbtn').click();
 $('#duechip').onclick=()=>{if(curTab()!=='ver')goTab('ver');showEntry(true)};
 $('#bigbtn').onclick=()=>{const on=!document.body.classList.contains('tbig');document.body.classList.toggle('tbig',on);$('#bigbtn').setAttribute('aria-pressed',on);$('#bigbtn').innerHTML=on?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';$('#bigbtn').setAttribute('aria-label',on?'Tabelle verkleinern':'Tabelle vergrößern');$('#bigbtn').title=$('#bigbtn').getAttribute('aria-label');if(on)window.scrollTo({top:0})};
 
@@ -406,7 +408,11 @@ function medForm(ph){const e=editMed>=0&&S.meds[editMed]?.ph===ph?S.meds[editMed
   <button class="pri m-add">${e&&giveMed?'Gegeben':e?'Speichern':ph==='int'?'Gegeben':'Eintragen'}</button>
  </div>${e?'<div class="edact">'+(giveMed?'<span style="align-self:center;font-weight:600">Wie viel wurde gespritzt? ml oder mg/kg eintragen bzw. Regler nutzen, dann „Gegeben“.</span>':'')+'<button data-mc="1">Abbrechen</button></div>':''}<div class="calc"><div class="ctext"></div><div class="pick"></div></div>`}
 let intOpen=false;
-function syncInt(){const open=intOpen||(editMed>=0&&S.meds[editMed]?.ph==='int');$('#m-int').classList.toggle('closed',!open);$('#intbtn').setAttribute('aria-expanded',open);$('#intbtn').textContent=open?'Schließen':'+ Medikament'}
+let medFold=false;
+const UPI='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',DNI='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function syncFold(){const f=medFold;$('#medcard').classList.toggle('fold',f);$('#medfold').innerHTML=f?DNI:UPI;$('#medfold').setAttribute('aria-expanded',!f);$('#medfold').setAttribute('aria-label',f?'Liste ausklappen':'Liste einklappen');$('#medfold').title=$('#medfold').getAttribute('aria-label');const n=S.meds.filter(m=>m.ph==='int').length;$('#medcnt').textContent=n?`(${n})`:''}
+$('#medfold').onclick=()=>{medFold=!medFold;syncFold()};
+function syncInt(){const open=intOpen||(editMed>=0&&S.meds[editMed]?.ph==='int');$('#m-int').classList.toggle('closed',!open);$('#intbtn').setAttribute('aria-expanded',open);$('#intbtn').textContent=open?'Schließen':'+ Medikament';if(open)medFold=false;syncFold()}
 function renderMeds(){[['pra','#m-pra'],['ein','#m-ein'],['int','#m-int']].forEach(([ph,s])=>$(s).innerHTML=medForm(ph));syncInt()}
 $('#intbtn').onclick=()=>{const open=!$('#m-int').classList.contains('closed');if(open){intOpen=false;if(editMed>=0&&S.meds[editMed]?.ph==='int'){editMed=-1;giveMed=false}renderMeds()}else{intOpen=true;syncInt();setTimeout(()=>$('#m-int .m-n').focus(),50)}};
 const isAtip=n=>/^(atipamezol|revertor)$/i.test((n||'').trim());

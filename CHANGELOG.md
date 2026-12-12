@@ -2,6 +2,9 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v22
+- Verlauf: „+ Messung“ zusätzlich neben „+ Ereignis“; Liste „Medikamente während der Narkose“ ein- und ausklappbar (Pfeil), eingeklappt mit Anzahl.
+
 ## v21
 - Knöpfe vereinheitlicht: „+ DTI“ und „+ Ereignis“ (geöffnet jeweils „Schließen“).
 
