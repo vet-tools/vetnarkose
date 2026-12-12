@@ -146,6 +146,7 @@ main{max-width:1240px;margin:auto;padding:16px}
 #m-int .medlist li>:nth-child(3){grid-column:2;grid-row:2;font-size:14px;color:var(--mut)}
 #m-int .medlist li>:nth-child(4){grid-column:3;grid-row:1/span 2}#m-int .medlist li>:nth-child(5){grid-column:4;grid-row:1/span 2}
 @media(max-width:800px){#m-int{grid-template-columns:minmax(0,1fr)}#m-int .medlist{grid-row:auto;margin-bottom:12px}#m-int>:not(.medlist){grid-column:1}}
+#m-int.closed{grid-template-columns:minmax(0,1fr)}#m-int.closed>:not(.medlist){display:none}#m-int.closed .medlist{grid-row:auto;max-height:none}
 .ev{display:flex;flex-wrap:wrap;gap:6px}
 .ev button{flex:1 1 150px}
 .th{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
@@ -230,7 +231,7 @@ main{max-width:1240px;margin:auto;padding:16px}
       </div>
       <div id="dtirun"></div>
   </div>
-  <div class="card" id="medcard"><h2>Medikament während der Narkose</h2><div id="m-int"></div></div>
+  <div class="card" id="medcard"><div class="th"><h2>Medikamente während der Narkose</h2><button class="pri" id="intbtn" aria-expanded="false">+ Medikament</button></div><div id="m-int" class="closed"></div></div>
   <div class="card">
     <div class="th"><div class="tl"><h2>Messungen</h2><button class="x ico" id="bigbtn" aria-pressed="false" aria-label="Tabelle vergrößern" title="Tabelle vergrößern"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div><div class="edact" style="margin:0"><button class="pri" id="evbtn" aria-expanded="false">Ereignis eintragen</button><button id="chartbtn" aria-expanded="false">Kurve anzeigen</button></div></div>
     <div id="evbox" hidden>
@@ -404,7 +405,10 @@ function medForm(ph){const e=editMed>=0&&S.meds[editMed]?.ph===ph?S.meds[editMed
   <div><label>${ph==='int'||(e&&giveMed)?'Uhrzeit (leer = jetzt)':'Gegeben um (leer = später)'}</label><input class="m-t" type="time" value="${e&&!giveMed?hm(e.t):''}"></div>
   <button class="pri m-add">${e&&giveMed?'Gegeben':e?'Speichern':ph==='int'?'Gegeben':'Eintragen'}</button>
  </div>${e?'<div class="edact">'+(giveMed?'<span style="align-self:center;font-weight:600">Wie viel wurde gespritzt? ml oder mg/kg eintragen bzw. Regler nutzen, dann „Gegeben“.</span>':'')+'<button data-mc="1">Abbrechen</button></div>':''}<div class="calc"><div class="ctext"></div><div class="pick"></div></div>`}
-function renderMeds(){[['pra','#m-pra'],['ein','#m-ein'],['int','#m-int']].forEach(([ph,s])=>$(s).innerHTML=medForm(ph))}
+let intOpen=false;
+function syncInt(){const open=intOpen||(editMed>=0&&S.meds[editMed]?.ph==='int');$('#m-int').classList.toggle('closed',!open);$('#intbtn').setAttribute('aria-expanded',open);$('#intbtn').textContent=open?'Schließen':'+ Medikament'}
+function renderMeds(){[['pra','#m-pra'],['ein','#m-ein'],['int','#m-int']].forEach(([ph,s])=>$(s).innerHTML=medForm(ph));syncInt()}
+$('#intbtn').onclick=()=>{const open=!$('#m-int').classList.contains('closed');if(open){intOpen=false;if(editMed>=0&&S.meds[editMed]?.ph==='int'){editMed=-1;giveMed=false}renderMeds()}else{intOpen=true;syncInt();setTimeout(()=>$('#m-int .m-n').focus(),50)}};
 const isAtip=n=>/^(atipamezol|revertor)$/i.test((n||'').trim());
 const isMedet=n=>/^(medetomidin|cepetor)$/i.test((n||'').trim());
 function atipCalc(excl){const f=S.p.tierart==='Katze'?0.5:1,sum=fn=>S.meds.filter((m,i)=>i!==excl&&fn(m.n)&&m.t&&isFinite(m.ml)).reduce((a,m)=>a+m.ml,0);
@@ -442,11 +446,11 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.classList.contains('m-add')){const row=t.closest('.medrow'),q=s=>row.querySelector(s).value;if(!q('.m-n').trim())return;
   const ph=row.dataset.ph,tv=q('.m-t'),old=editMed>=0&&S.meds[editMed]?.ph===ph?S.meds[editMed]:null;
   const m={ph,n:q('.m-n').trim(),mgkg:num(q('.m-k')),mg:num(q('.m-mg')),ml:num(q('.m-ml')),r:q('.m-r'),t:tv?fromHM(tv,old?.t||undefined):(old&&giveMed?Date.now():ph==='int'?(old?old.t:Date.now()):null)};giveMed=false;
-  if(old){S.meds[editMed]=m;editMed=-1}else S.meds.push(m);S.meds.sort(bytime);save();renderMeds();if(m.ph==='int')renderTable()}
+  if(old){S.meds[editMed]=m;editMed=-1}else S.meds.push(m);S.meds.sort(bytime);if(ph==='int')intOpen=false;save();renderMeds();if(m.ph==='int')renderTable()}
  if(t.dataset.now){const i=+t.dataset.now;if(S.meds[i].ph==='ein'){const card=t.closest('.card');editMed=i;giveMed=true;renderMeds();const row=card.querySelector('.medrow');row.querySelector('.m-r').dispatchEvent(new Event('input',{bubbles:true}));row.scrollIntoView({behavior:'smooth',block:'center'});row.querySelector('.m-ml').focus({preventScroll:true});return}
   S.meds[i].t=Date.now();S.meds.sort(bytime);save();renderMeds();return}
  if(t.dataset.em){const card=t.closest('.card');editMed=+t.dataset.em;giveMed=false;renderMeds();card.querySelector('.m-r').dispatchEvent(new Event('input',{bubbles:true}));card.querySelector('.medrow').scrollIntoView({behavior:'smooth',block:'center'});return}
- if(t.dataset.mc){editMed=-1;giveMed=false;renderMeds();return}
+ if(t.dataset.mc){if(t.closest('#m-int'))intOpen=false;editMed=-1;giveMed=false;renderMeds();return}
  if(t.dataset.dm){editMed=-1;S.meds.splice(+t.dataset.dm,1);save();renderMeds();renderTable()}
 });
 
@@ -524,7 +528,7 @@ function renderRec(){const t=tab(),w=kg(),H=$('#rhead'),B=$('#rbody');
    return `<tr><td><b>${esc(z.w)}</b><div class="pp">${esc([z.p,fmt(z.c,4)+' mg/ml'].filter(Boolean).join(' · '))}</div></td><td>${esc(z.r)}</td><td>${rng([z.lo,z.hi],f4)} ${UL[z.u||'kg']}</td><td class="ml">${z.u==='max'?'max. ':''}${rng(a.ml)} ${a.dti?'ml/h':'ml'}</td><td class="nt">${esc(z.n||'')}</td><td>${z.u==='max'?'':`<button class="x" data-take="${i}">Übernehmen</button>`}</td></tr>`}).join('')}</tbody></table></div></div>`}).join('');}
 $('#rbody').onclick=e=>{const i=e.target.dataset.take;if(i==null)return;const z=tab().zeilen[+i];
  if(isDti(z)){goTab('ver');openDti(null,z);return}
- const ph=z.g==='pra'?'pra':z.g==='ein'?'ein':'int';goTab(ph==='int'?'ver':'vor');editMed=-1;renderMeds();
+ const ph=z.g==='pra'?'pra':z.g==='ein'?'ein':'int';goTab(ph==='int'?'ver':'vor');editMed=-1;if(ph==='int')intOpen=true;renderMeds();
  const row=$(`.medrow[data-ph="${ph}"]`),sel=row.querySelector('.m-r');row.querySelector('.m-n').value=z.w;row.querySelector('.m-n').dispatchEvent(new Event('input',{bubbles:true}));
  if([...sel.options].some(o=>o.value===z.r)){sel.value=z.r;sel.dispatchEvent(new Event('input',{bubbles:true}))}row.scrollIntoView({behavior:'smooth',block:'center'});row.querySelector('.m-k').focus({preventScroll:true})};
 
