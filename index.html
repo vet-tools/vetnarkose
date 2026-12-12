@@ -293,6 +293,11 @@ main{max-width:1240px;margin:auto;padding:16px}
     <div id="drugs"></div>
     <button id="drugadd">Medikament hinzufügen</button>
   </div>
+  <div class="card"><h2>Ereignisse</h2>
+    <p class="proto">Diese Knöpfe erscheinen im Verlauf unter „Ereignis eintragen“. Reihenfolge mit ↑ ändern.</p>
+    <div id="evcfg"></div>
+    <div class="edact"><button id="evcadd">Ereignis hinzufügen</button><button id="evcdef">Standard wiederherstellen</button></div>
+  </div>
   <div class="card"><h2>Messintervall</h2>
     <div class="grid"><div><label>Erinnerung nach (Minuten)</label><input id="intv" inputmode="numeric"></div></div>
   </div>
@@ -308,12 +313,13 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='narko.v1', CKEY='narko.cfg.v3';
 const DEF=()=>[['Butorphanol',10,'pi'],['Buprenorphin',0.3,'pi'],['Methadon',10,'pi'],['Medetomidin',1,'pi'],['Acepromazin',0.5,'pi'],['Midazolam',5,'pei'],['Ketamin',100,'pei'],['Alfaxalon',10,'pei'],['Propofol',10,'ei'],['Maropitant',10,'pi'],['Meloxicam',5,'pi'],['Robenacoxib',20,'pi'],['Metamizol',500,'pi'],['Etamsylat',125,'pi'],['Atropin',0.5,'i'],['Lidocain',10,'i'],['Fentanyl',0.05,'i'],['Adrenalin',1,'i'],['Naloxon',0.4,'i'],['Flumazenil',0.1,'i'],['Calciumgluconat',100,'i'],['Atipamezol',5,'i']].map(([n,c,f])=>({n,c,ph:{pra:f.includes('p'),ein:f.includes('e'),int:f.includes('i')}}));
-const EVENTS=['Narkosebeginn','Intubation','OP-Beginn','OP-Ende','Iso aus','Extubation','Sichere Brust-Bauchlage'];
+const EVENTS=()=>['Intubation','OP-Beginn','ZSE','Zahn-Ex','Lokalanästhesie Q1','Lokalanästhesie Q2','Lokalanästhesie Q3','Lokalanästhesie Q4','OP-Ende','Iso aus','Extubation','Sichere Brust-Bauchlage'];
 const blank=()=>({p:{},v:{},i:{},a:{},meds:[],rows:[],ev:[],dti:[],infs:[]});
 const load=(k)=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let S=load(KEY)||blank(), C=load(CKEY);
 S.dti=S.dti||[];S.infs=S.infs||[];
-if(!C){const o=load('narko.cfg.v2')||load('narko.cfg.v1');C={drugs:DEF(),intv:o?.intv||5};const names=C.drugs.map(d=>d.n);(o?.drugs||[]).forEach(d=>{if(d.n&&!names.includes(d.n))C.drugs.push({n:d.n,c:d.c,ph:d.ph||{pra:true,ein:true,int:true}})})}
+if(C&&!C.events)C.events=EVENTS();
+if(!C){const o=load('narko.cfg.v2')||load('narko.cfg.v1');C={drugs:DEF(),intv:o?.intv||5,events:EVENTS()};const names=C.drugs.map(d=>d.n);(o?.drugs||[]).forEach(d=>{if(d.n&&!names.includes(d.n))C.drugs.push({n:d.n,c:d.c,ph:d.ph||{pra:true,ein:true,int:true}})})}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const saveC=()=>{try{localStorage.setItem(CKEY,JSON.stringify(C))}catch(e){}};
 const hm=t=>{if(t==null)return'';const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -433,7 +439,12 @@ $('#cancel').onclick=()=>{setEdit(-1);fill(S.rows[S.rows.length-1]||{});showEntr
 $('#del').onclick=()=>{S.rows.splice(editIdx,1);save();setEdit(-1);fill(S.rows[S.rows.length-1]||{});renderTable();draw();showEntry(false)};
 
 /* Events */
-$('#evb').innerHTML=EVENTS.map(e=>`<button data-ev="${esc(e)}">${esc(e)}</button>`).join('');
+const renderEvb=()=>{$('#evb').innerHTML=C.events.filter(Boolean).map(e=>`<button data-ev="${esc(e)}">${esc(e)}</button>`).join('')};renderEvb();
+function renderEvc(){$('#evcfg').innerHTML=C.events.map((e,i)=>`<div class="drug" style="grid-template-columns:minmax(0,1fr) auto auto"><input data-ei="${i}" value="${esc(e)}" aria-label="Ereignis"><button class="x" data-eu="${i}" aria-label="nach oben" ${i?'':'disabled'}>↑</button><button class="x" data-ed="${i}" aria-label="Entfernen">✕</button></div>`).join('')}
+$('#evcfg').oninput=e=>{const i=e.target.dataset.ei;if(i!=null){C.events[+i]=e.target.value;saveC();renderEvb()}};
+$('#evcfg').onclick=e=>{const u=e.target.dataset.eu,d=e.target.dataset.ed;if(u!=null&&+u>0){const a=C.events;[a[u-1],a[u]]=[a[u],a[u-1]]}if(d!=null)C.events.splice(+d,1);if(u!=null||d!=null){saveC();renderEvc();renderEvb()}};
+$('#evcadd').onclick=()=>{C.events.push('');saveC();renderEvc();$('#evcfg input:last-of-type')&&[...$$('#evcfg input')].pop().focus()};
+$('#evcdef').onclick=()=>{C.events=EVENTS();saveC();renderEvc();renderEvb()};
 const addEv=text=>{const t=Date.now();S.ev.push({t,text});
  if(text==='Iso aus'&&!S.a.ende)S.a.ende=hm(t);if(text==='Extubation'&&!S.a.extub)S.a.extub=hm(t);if(text==='Sichere Brust-Bauchlage'&&!S.a.bbl)S.a.bbl=hm(t);if(text==='Intubation'&&!S.i.tubzeit)S.i.tubzeit=hm(t);
  save();bindAll();renderTable();tick()};
@@ -582,7 +593,7 @@ $('#pdf').onclick=async()=>{const msg=$('#msg');if(!window.jspdf){msg.textConten
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();msg.textContent='PDF erstellt: '+name};
 
 /* Init */
-bindAll();renderMeds();renderTable();renderDti();renderInf();renderDrugs();fill(S.rows[S.rows.length-1]||{});head();
+bindAll();renderMeds();renderTable();renderDti();renderInf();renderDrugs();renderEvc();fill(S.rows[S.rows.length-1]||{});head();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage?.persist?.()}catch(e){}
 }
