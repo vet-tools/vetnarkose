@@ -111,6 +111,7 @@ main{max-width:1240px;margin:auto;padding:16px}
       <div><label>KFZ</label><input data-b="v.kfz"></div>
       <div><label>Hautturgor</label><input data-b="v.turgor"></div>
       <div><label>Temperatur (°C)</label><input data-b="v.temp" inputmode="decimal"></div>
+      <div><label>BCS</label><select data-b="v.bcs"><option></option><option>1/9</option><option>2/9</option><option>3/9</option><option>4/9</option><option>5/9</option><option>6/9</option><option>7/9</option><option>8/9</option><option>9/9</option></select></div>
       <div class="wide"><label>Auskultation</label><input data-b="v.ausk"></div>
     </div>
   </div>
@@ -609,7 +610,7 @@ function buildPdf(){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',fo
  doc.autoTable({startY:20,theme:'grid',styles:st,columnStyles:{0:{fontStyle:'bold',cellWidth:28},1:{cellWidth:63},2:{fontStyle:'bold',cellWidth:28},3:{cellWidth:63}},
   body:[['Name',p.name,'Besitzer',p.besitzer],['Tierart/Rasse',[p.tierart,p.rasse].filter(Boolean).join(' / '),'Alter/Geschl.',[p.alter,p.geschl].filter(Boolean).join(', ')],['Gewicht',p.gewicht?p.gewicht+' kg':'','ASA',p.asa],['Eingriff',p.eingriff,'Operateur',p.op],['Assistenz',p.ass,'Narkose',p.nar]].map(r=>r.map(x=>x||''))});
  doc.autoTable({theme:'grid',styles:st,head:[[{content:'Voruntersuchung',colSpan:4}]],headStyles:{fillColor:[18,64,224]},columnStyles:{0:{fontStyle:'bold',cellWidth:28},1:{cellWidth:63},2:{fontStyle:'bold',cellWidth:28},3:{cellWidth:63}},
-  body:[['Temperament',v.temperament,'Temperatur',v.temp?v.temp+' °C':''],['HF',v.hf,'AF',v.af],['Puls',v.puls,'SH',v.sh],['KFZ',v.kfz,'Hautturgor',v.turgor],['Auskultation',v.ausk,'','']].map(r=>r.map(x=>x||''))});
+  body:[['Temperament',v.temperament,'Temperatur',v.temp?v.temp+' °C':''],['HF',v.hf,'AF',v.af],['Puls',v.puls,'SH',v.sh],['KFZ',v.kfz,'Hautturgor',v.turgor],['Auskultation',v.ausk,'BCS',v.bcs]].map(r=>r.map(x=>x||''))});
  const medT=(ph,title)=>{const ms=S.meds.filter(m=>m.ph===ph);if(!ms.length)return;doc.autoTable({theme:'grid',styles:st,headStyles:{fillColor:[18,64,224]},head:[[title,'mg/kg','mg','ml','Route','Zeit']],body:ms.map(m=>[m.n,fmt(m.mgkg,3),fmt(m.mg),fmt(m.ml),m.r,m.t?hm(m.t):'nicht gegeben'])})};
  medT('pra','Prämedikation / Analgesie');medT('ein','Einleitung');medT('int','Medikamente während der Narkose');
  if(S.dti.length||S.infs.length)doc.autoTable({theme:'grid',styles:st,headStyles:{fillColor:[18,64,224]},head:[['Infusion / Dauertropf','mg/ml','Dosis','Rate','ab','Stopp']],body:[...S.infs.flatMap(d=>d.ch.map((c,k)=>[k?'':('Infusion'+(d.n?': '+d.n:'')),'',kg()?fmt(c.r/kg(),1)+' ml/kg/h':'',fmt(c.r,1)+' ml/h',hm(c.t),k===d.ch.length-1&&d.stop!=null?hm(d.stop):''])),...S.dti.flatMap(d=>d.ch.map((c,k)=>[k?'':d.n,k?'':fmt(d.c,4),f4(c.d)+' '+UL[d.u],fmt(c.r,1)+' ml/h',hm(c.t),k===d.ch.length-1&&d.stop!=null?hm(d.stop):'']))]});
