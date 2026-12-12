@@ -366,7 +366,7 @@ const bindAll=()=>$$('[data-b]').forEach(el=>{el.value=get(el.dataset.b)??''});
 document.addEventListener('input',e=>{const b=e.target.dataset?.b;if(!b)return;const[a,k]=b.split('.');S[a][k]=e.target.value;save();head();if(k==='gewicht'||k==='tierart'){renderMeds();renderInf();renderDti()}});
 
 /* Header */
-const start=()=>{const e=S.ev.find(x=>x.text==='Narkosebeginn');return e?e.t:(S.rows.length?Math.min(...S.rows.map(r=>r.t)):null)};
+const start=()=>{const ein=S.meds.filter(m=>m.ph==='ein'&&m.t).map(m=>m.t);if(ein.length)return Math.min(...ein);const e=S.ev.find(x=>x.text==='Narkosebeginn');return e?e.t:null};
 function head(){const p=S.p;$('#pat').textContent=[p.name,p.tierart,p.gewicht&&p.gewicht+' kg',p.eingriff].filter(Boolean).join(' · ')||'Kein Patient';tick()}
 function tick(){const s=start(),now=Date.now();const m=x=>{const t=Math.floor(x/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
  $('#dur').textContent=s?m(now-s).replace(/:\d\d$/,'')+' min':'–';
@@ -389,7 +389,11 @@ function medForm(ph){const e=editMed>=0&&S.meds[editMed]?.ph===ph?S.meds[editMed
  </div>${e?'<div class="edact"><button data-mc="1">Abbrechen</button></div>':''}<div class="calc"><div class="ctext"></div><div class="pick"></div></div>`}
 function renderMeds(){[['pra','#m-pra'],['ein','#m-ein'],['int','#m-int']].forEach(([ph,s])=>$(s).innerHTML=medForm(ph))}
 const conc=n=>{const d=C.drugs.find(d=>d.n===n);if(d&&num(d.c))return num(d.c);const z=rowsFor(n,false).find(z=>z.u!=='max');return z?z.c:NaN};
+const PHG={pra:['pra'],ein:['ein'],int:['ana','not','auf','ein']};
+function defRoute(name,ph){const n=(name||'').trim().toLowerCase();if(!n)return null;const tabs=[tab(),...Object.values(window.DOSEN||{})].filter(Boolean);
+ for(const t of tabs)for(const g of PHG[ph]){const z=t.zeilen.find(z=>z.g===g&&!isDti(z)&&z.u!=='max'&&(z.w.toLowerCase()===n||(z.p||'').toLowerCase()===n));if(z)return z.r}return null}
 document.addEventListener('input',e=>{const row=e.target.closest('.medrow');if(!row)return;
+ if(e.target.classList.contains('m-n')){const r=defRoute(e.target.value,row.dataset.ph),sel=row.querySelector('.m-r');if(r&&[...sel.options].some(o=>o.value===r))sel.value=r}
  const w=num(S.p.gewicht),c=conc(row.querySelector('.m-n').value),k=row.querySelector('.m-k'),mg=row.querySelector('.m-mg'),ml=row.querySelector('.m-ml');
  if(e.target===k||e.target.classList.contains('m-n')){const v=num(k.value)*w;if(isFinite(v)){mg.value=fmt(v,3);ml.value=c?fmt(v/c,3):''}}
  else if(e.target===mg){const v=num(mg.value);k.value=w?fmt(v/w,3):'';ml.value=c?fmt(v/c,3):''}
@@ -475,15 +479,15 @@ function renderRec(){const t=tab(),w=kg(),H=$('#rhead'),B=$('#rbody');
 $('#rbody').onclick=e=>{const i=e.target.dataset.take;if(i==null)return;const z=tab().zeilen[+i];
  if(isDti(z)){goTab('ver');openDti(null,z);return}
  const ph=z.g==='pra'?'pra':z.g==='ein'?'ein':'int';goTab(ph==='int'?'ver':'vor');editMed=-1;renderMeds();
- const row=$(`.medrow[data-ph="${ph}"]`),sel=row.querySelector('.m-r');row.querySelector('.m-n').value=z.w;if([...sel.options].some(o=>o.value===z.r))sel.value=z.r;
- row.querySelector('.m-n').dispatchEvent(new Event('input',{bubbles:true}));row.scrollIntoView({behavior:'smooth',block:'center'});row.querySelector('.m-k').focus({preventScroll:true})};
+ const row=$(`.medrow[data-ph="${ph}"]`),sel=row.querySelector('.m-r');row.querySelector('.m-n').value=z.w;row.querySelector('.m-n').dispatchEvent(new Event('input',{bubbles:true}));
+ if([...sel.options].some(o=>o.value===z.r)){sel.value=z.r;sel.dispatchEvent(new Event('input',{bubbles:true}))}row.scrollIntoView({behavior:'smooth',block:'center'});row.querySelector('.m-k').focus({preventScroll:true})};
 
 /* Dauertropfe */
 let dtiEdit=null;
 const dtiCur=d=>d.ch[d.ch.length-1];
 const dShow=o=>{$('#dtibox').hidden=!o;$('#dtibtn').setAttribute('aria-expanded',o);$('#dtibtn').textContent=o?'DTI schließen':'DTI hinzufügen'};
 function openDti(id,z){dtiEdit=id;const d=id!=null?S.dti.find(x=>x.id===id):null,c=d?dtiCur(d):null;
- const t=tab(),names=[...new Set([...(t?t.zeilen.filter(isDti).map(z=>z.w):[]),...C.drugs.filter(x=>x.ph?.int&&x.n).map(x=>x.n)])];
+ const t=tab(),names=[...new Set((t?[t]:Object.values(window.DOSEN||{})).flatMap(tt=>tt.zeilen.filter(isDti).map(z=>z.w)))];
  $('#dl-dti').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
  $('#d-n').value=d?d.n:z?z.w:'';$('#d-c').value=d?fmt(d.c,5):z?fmt(z.c,5):'';$('#d-u').value=d?d.u:z?z.u:'min';
  $('#d-d').value=c?f4(c.d):'';$('#d-r').value=c?fmt(c.r,2):'';$('#d-t').value='';
