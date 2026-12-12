@@ -1,6 +1,6 @@
 // Service Worker: hält die App offline verfügbar.
 // Bei jeder Änderung an den Dateien VERSION erhöhen, damit Tablets die neue Version laden.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'vetnarkose-' + VERSION;
 const FILES = [
   './',
@@ -8,6 +8,7 @@ const FILES = [
   'manifest.webmanifest',
   'lib/jspdf.umd.min.js',
   'lib/jspdf.plugin.autotable.min.js',
+  'dosen.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/maskable-512.png',

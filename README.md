@@ -10,6 +10,8 @@ Elektronisches Narkoseprotokoll für Tierarztpraxen – gedacht für ein Tablet 
 - Prämedikation und Einleitung: Dosis in mg/kg eintragen, mg und ml werden berechnet; erst eintragen, dann beim Geben auf „jetzt“ tippen
 - Verlauf: HF, SpO2, EtCO2, FiCO2, AF, Temperatur, MAP, Iso, Reflexe, Atmung, Warmluft, Infusion, Lage – mit Uhrzeit
 - Ereignisse (Narkosebeginn, Intubation, OP-Beginn …) und Medikamente während der Narkose
+- Dauertropfe (DTI) mit Start, Ratenänderung und Stopp; Rate in ml/h wird aus der Dosis berechnet und umgekehrt
+- Narkoserechner je Tierart (Hund, Katze, Kaninchen, Meerschweinchen) mit Mengen in ml bzw. ml/h, Infusionsrate, O2-Flow, Atemminutenvolumen und Beutelgröße; Hinweis, wenn eine eingetragene Dosis außerhalb der Spanne liegt
 - Erinnerung, wenn die nächste Messung fällig ist
 - PDF für die Patientenakte
 
@@ -27,5 +29,5 @@ Elektronisches Narkoseprotokoll für Tierarztpraxen – gedacht für ein Tablet 
 
 ## Entwicklung
 
-Reine Web-App ohne Build-Schritt: `index.html`, Service Worker (`sw.js`) für den Offline-Betrieb, PDF-Erzeugung mit jsPDF (in `lib/`).
+Reine Web-App ohne Build-Schritt: `index.html`, Dosistabellen in `dosen.js`, Service Worker (`sw.js`) für den Offline-Betrieb, PDF-Erzeugung mit jsPDF (in `lib/`).
 Nach Änderungen an Dateien in `sw.js` die `VERSION` erhöhen, damit installierte Apps die neue Version laden.
