@@ -119,7 +119,7 @@ main{max-width:1240px;margin:auto;padding:16px}
       <div><label>IV-Katheter Position</label><input data-b="i.pos"></div>
       <div><label>IV-Katheter Größe</label><input data-b="i.size"></div>
       <div><label>Tubusgröße</label><input data-b="i.tubus"></div>
-      <div><label>Intubation Zeit</label><input data-b="i.tubzeit" type="time"></div>
+      <div class="wide"><label>Intubation</label><div style="display:flex;gap:8px"><input data-b="i.tubzeit" type="time" style="flex:1"><button class="pri" id="tubnow">Intubiert – jetzt</button></div></div>
     </div>
   </div>
 </section>
@@ -313,12 +313,13 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='narko.v1', CKEY='narko.cfg.v3';
 const DEF=()=>[['Butorphanol',10,'pi'],['Buprenorphin',0.3,'pi'],['Methadon',10,'pi'],['Medetomidin',1,'pi'],['Acepromazin',0.5,'pi'],['Midazolam',5,'pei'],['Ketamin',100,'pei'],['Alfaxalon',10,'pei'],['Propofol',10,'ei'],['Maropitant',10,'pi'],['Meloxicam',5,'pi'],['Robenacoxib',20,'pi'],['Metamizol',500,'pi'],['Etamsylat',125,'pi'],['Atropin',0.5,'i'],['Lidocain',10,'i'],['Fentanyl',0.05,'i'],['Adrenalin',1,'i'],['Naloxon',0.4,'i'],['Flumazenil',0.1,'i'],['Calciumgluconat',100,'i'],['Atipamezol',5,'i']].map(([n,c,f])=>({n,c,ph:{pra:f.includes('p'),ein:f.includes('e'),int:f.includes('i')}}));
-const EVENTS=()=>['Intubation','OP-Beginn','ZSE','Zahn-Ex','Lokalanästhesie Q1','Lokalanästhesie Q2','Lokalanästhesie Q3','Lokalanästhesie Q4','OP-Ende','Iso aus','Extubation','Sichere Brust-Bauchlage'];
+const EVENTS=()=>['OP-Beginn','ZSE','Zahn-Ex','Lokalanästhesie Q1','Lokalanästhesie Q2','Lokalanästhesie Q3','Lokalanästhesie Q4','OP-Ende','Iso aus','Extubation','Sichere Brust-Bauchlage'];
 const blank=()=>({p:{},v:{},i:{},a:{},meds:[],rows:[],ev:[],dti:[],infs:[]});
 const load=(k)=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let S=load(KEY)||blank(), C=load(CKEY);
 S.dti=S.dti||[];S.infs=S.infs||[];
 if(C&&!C.events)C.events=EVENTS();
+if(C&&!C.evNoIntub){C.events=C.events.filter(e=>e!=='Intubation');C.evNoIntub=1}
 if(!C){const o=load('narko.cfg.v2')||load('narko.cfg.v1');C={drugs:DEF(),intv:o?.intv||5,events:EVENTS()};const names=C.drugs.map(d=>d.n);(o?.drugs||[]).forEach(d=>{if(d.n&&!names.includes(d.n))C.drugs.push({n:d.n,c:d.c,ph:d.ph||{pra:true,ein:true,int:true}})})}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const saveC=()=>{try{localStorage.setItem(CKEY,JSON.stringify(C))}catch(e){}};
@@ -369,7 +370,7 @@ $('#bigbtn').onclick=()=>{const on=!document.body.classList.contains('tbig');doc
 /* Bound fields */
 const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
 const bindAll=()=>$$('[data-b]').forEach(el=>{el.value=get(el.dataset.b)??''});
-document.addEventListener('input',e=>{const b=e.target.dataset?.b;if(!b)return;const[a,k]=b.split('.');S[a][k]=e.target.value;save();head();if(k==='gewicht'||k==='tierart'){renderMeds();renderInf();renderDti()}});
+document.addEventListener('input',e=>{const b=e.target.dataset?.b;if(!b)return;const[a,k]=b.split('.');S[a][k]=e.target.value;save();head();if(k==='gewicht'||k==='tierart'){renderMeds();renderInf();renderDti()}if(k==='tubzeit'||k==='tubus')renderTable()});
 
 /* Header */
 const start=()=>{const ein=S.meds.filter(m=>m.ph==='ein'&&m.t).map(m=>m.t);if(ein.length)return Math.min(...ein);const e=S.ev.find(x=>x.text==='Narkosebeginn');return e?e.t:null};
@@ -439,6 +440,7 @@ $('#cancel').onclick=()=>{setEdit(-1);fill(S.rows[S.rows.length-1]||{});showEntr
 $('#del').onclick=()=>{S.rows.splice(editIdx,1);save();setEdit(-1);fill(S.rows[S.rows.length-1]||{});renderTable();draw();showEntry(false)};
 
 /* Events */
+$('#tubnow').onclick=()=>{S.i.tubzeit=hm(Date.now());save();bindAll();renderTable()};
 const renderEvb=()=>{$('#evb').innerHTML=C.events.filter(Boolean).map(e=>`<button data-ev="${esc(e)}">${esc(e)}</button>`).join('')};renderEvb();
 function renderEvc(){$('#evcfg').innerHTML=C.events.map((e,i)=>`<div class="drug" style="grid-template-columns:minmax(0,1fr) auto auto"><input data-ei="${i}" value="${esc(e)}" aria-label="Ereignis"><button class="x" data-eu="${i}" aria-label="nach oben" ${i?'':'disabled'}>↑</button><button class="x" data-ed="${i}" aria-label="Entfernen">✕</button></div>`).join('')}
 $('#evcfg').oninput=e=>{const i=e.target.dataset.ei;if(i!=null){C.events[+i]=e.target.value;saveC();renderEvb()}};
@@ -455,7 +457,7 @@ $('#evadd').onclick=()=>{const v=$('#evtxt').value.trim();if(v){addEv(v);$('#evt
 
 /* Table */
 const COLS=[['Zeit',''],['HF','hf'],['SpO2',''],['EtCO2','co'],['FiCO2',''],['AF',''],['Temp','tp'],['MAP','map'],['Kief.',''],['Palp.',''],['Atmung',''],['Iso',''],['Infus.',''],['Moeck',''],['Lage',''],['Eingriff','']];
-function timeline(){return [...S.rows.map((r,i)=>({t:r.t,r,i})),...S.ev.map((e,i)=>({t:e.t,e,i})),...S.meds.filter(m=>m.ph==='int').map(m=>({t:m.t,e:{text:`${m.n} ${fmt(m.mg)} mg (${fmt(m.ml)} ml) ${m.r}`}})),...S.dti.flatMap(d=>[...d.ch.map((c,k)=>({t:c.t,e:{text:`DTI ${k?'geändert':'Start'}: ${d.n} ${f4(c.d)} ${UL[d.u]} = ${fmt(c.r,1)} ml/h${k?'':` (${fmt(d.c,4)} mg/ml)`}`}})),...(d.stop!=null?[{t:d.stop,e:{text:`DTI Stopp: ${d.n}`}}]:[])]),...S.infs.flatMap(d=>[...d.ch.map((c,k)=>({t:c.t,e:{text:`Infusion ${k?'geändert':'Start'}: ${d.n?d.n+' ':''}${fmt(c.r,1)} ml/h${kg()?` (${fmt(c.r/kg(),1)} ml/kg/h)`:''}`}})),...(d.stop!=null?[{t:d.stop,e:{text:`Infusion Stopp${d.n?': '+d.n:''}`}}]:[])])].sort((a,b)=>a.t-b.t)}
+function timeline(){const tub=S.i.tubzeit?[{t:fromHM(S.i.tubzeit,start()||S.rows[0]?.t||Date.now()),e:{text:'Intubation'+(S.i.tubus?' (Tubus '+S.i.tubus+')':'')}}]:[];return [...tub,...S.rows.map((r,i)=>({t:r.t,r,i})),...S.ev.map((e,i)=>({t:e.t,e,i})),...S.meds.filter(m=>m.ph==='int').map(m=>({t:m.t,e:{text:`${m.n} ${fmt(m.mg)} mg (${fmt(m.ml)} ml) ${m.r}`}})),...S.dti.flatMap(d=>[...d.ch.map((c,k)=>({t:c.t,e:{text:`DTI ${k?'geändert':'Start'}: ${d.n} ${f4(c.d)} ${UL[d.u]} = ${fmt(c.r,1)} ml/h${k?'':` (${fmt(d.c,4)} mg/ml)`}`}})),...(d.stop!=null?[{t:d.stop,e:{text:`DTI Stopp: ${d.n}`}}]:[])]),...S.infs.flatMap(d=>[...d.ch.map((c,k)=>({t:c.t,e:{text:`Infusion ${k?'geändert':'Start'}: ${d.n?d.n+' ':''}${fmt(c.r,1)} ml/h${kg()?` (${fmt(c.r/kg(),1)} ml/kg/h)`:''}`}})),...(d.stop!=null?[{t:d.stop,e:{text:`Infusion Stopp${d.n?': '+d.n:''}`}}]:[])])].sort((a,b)=>a.t-b.t)}
 function renderTable(){const tl=timeline().reverse();
  $('#vt').innerHTML=`<thead><tr>${COLS.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${tl.map(x=>x.r?`<tr class="r" data-r="${x.i}"><td>${hm(x.t)}</td>${['hf','spo2','etco2','fico2','af','temp','map','kiefer','palp','atm','iso','inf','warm','lage','ein'].map((k,j)=>`<td class="${COLS[j+1][1]}">${esc(x.r[k])}</td>`).join('')}</tr>`:`<tr class="e"><td>${hm(x.t)}</td><td colspan="${COLS.length-1}">${esc(x.e.text)}${x.i!=null?` <button class="x" data-de="${x.i}" aria-label="Ereignis löschen">✕</button>`:''}</td></tr>`).join('')||`<tr class="e"><td colspan="${COLS.length}">Noch keine Messungen.</td></tr>`}</tbody>`}
 $('#vt').onclick=e=>{const d=e.target.dataset.de;if(d!=null){S.ev.splice(+d,1);save();renderTable();return}const tr=e.target.closest('tr.r');if(tr){setEdit(+tr.dataset.r);fill(S.rows[+tr.dataset.r]);showEntry(true)}};
