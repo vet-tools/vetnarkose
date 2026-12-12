@@ -1,0 +1,170 @@
+# VetNarkose – Entwicklerdokumentation
+
+Diese Datei beschreibt den Aufbau des Codes, damit jemand ohne Vorwissen daran weiterarbeiten kann.
+Für Anwender siehe [README.md](../README.md), für die Versionsgeschichte [CHANGELOG.md](../CHANGELOG.md).
+
+## Überblick
+
+VetNarkose ist eine reine Web-App (PWA) ohne Build-Schritt und ohne Server-Logik.
+Sie wird über GitHub Pages ausgeliefert (https://vet-tools.github.io/vetnarkose/), auf dem Tablet
+installiert und läuft danach offline. Alle Daten liegen im Browser des jeweiligen Geräts.
+Das maßgebliche Dokument ist das PDF, das in die Patientenakte (Vetera) gelegt wird.
+
+| Datei | Zweck |
+|---|---|
+| `index.html` | Die komplette App: Oberfläche (HTML), Gestaltung (CSS) und Logik (JavaScript) |
+| `dosen.js` | Dosistabellen des Narkoserechners je Tierart und allgemeine Werte (Infusion, O2 …) |
+| `sw.js` | Service Worker: speichert alle Dateien für den Offline-Betrieb und verteilt Updates |
+| `manifest.webmanifest` | App-Name, Symbole, Farben – nötig für „App installieren“ |
+| `lib/` | Lokale Kopien von jsPDF 2.5.1 und jspdf-autotable 3.8.2 (PDF-Erzeugung) |
+| `icons/` | App-Symbole (blaues Quadrat mit QRS-Komplex), normal und „maskable“ für Android |
+| `.nojekyll` | Sorgt dafür, dass GitHub Pages die Dateien unverändert ausliefert |
+
+## Updates auf die Tablets bringen
+
+1. Änderung machen, testen, committen, auf `main` pushen. GitHub Pages veröffentlicht nach ca. 1 Minute.
+2. **Bei jeder Änderung an einer ausgelieferten Datei in `sw.js` die Konstante `VERSION` erhöhen**
+   (z. B. `v20` → `v21`). Nur dann merkt der Service Worker, dass es etwas Neues gibt.
+3. Neue Dateien, die offline verfügbar sein müssen, in die Liste `FILES` in `sw.js` eintragen.
+4. Die Tablets holen die neue Version beim nächsten Öffnen mit Internet. Die Seite selbst wird
+   „Netz zuerst“ geladen, alle anderen Dateien „Cache zuerst“.
+
+## Aufbau von index.html
+
+Die Datei ist von oben nach unten so gegliedert:
+
+1. **Kopf** (`<head>`): Manifest, Symbole, gemeinsame CSS-Variablen (Farben, auch Dunkelmodus).
+2. **Kopfleiste** (`<header>`): Patientenzeile, Narkosedauer, „Letzte Messung“ (rot, wenn fällig),
+   Knopf „+ Messung“ (nur im Verlauf), Reiter.
+3. **Reiter** (`<section class="tab">`), jeweils mit eigenem kleinen `<style>`-Block davor:
+   - `t-vor` Vorbereitung: Patient/Team, Voruntersuchung, Prämedikation, Einleitung, IV-Katheter, Intubation
+   - `t-ver` Verlauf: Messeingabe (ausklappbar), Infusionen/DTI, Medikamente während der Narkose, Tabelle
+   - `t-rec` Rechner
+   - `t-abs` Abschluss & PDF
+   - `t-set` Einstellungen
+4. **Skripte** am Ende: jsPDF, autotable, `dosen.js`, dann das App-Skript in einem Block `{ … }`.
+
+Das App-Skript ist mit Kommentaren in Abschnitte geteilt:
+
+| Abschnitt | Inhalt |
+|---|---|
+| (Anfang) | Hilfsfunktionen `$`, `$$`, `esc` (HTML-Escaping), Laden/Speichern, `hm` (Uhrzeit), `fromHM`, `num`, `fmt`, `fmtS` |
+| `Dosis übernehmen` | `setupPick()`: Knopf (fester Wert) bzw. Schieberegler (Spanne) unter Eingabefeldern |
+| `Dosistabellen` | Zugriff auf `dosen.js`: `tab()`, `kg()`, `bsa()`, `amount()`, `rowsFor()`, `medHint()` |
+| `Tabs` | Reiterwechsel, `goTab()`, „+ Messung“, Tabelle groß/klein |
+| `Bound fields` | Alle Felder mit `data-b="bereich.feld"` werden automatisch in den Zustand geschrieben |
+| `Header` | `start()` (Narkosebeginn = erstes gegebenes Einleitungsmedikament), `tick()` jede Sekunde |
+| `Medications` | Medikamentenformulare der drei Phasen, `medForm()`, `renderMeds()`, Route vorauswählen, Atipamezol-Vorschlag, Einleitung „jetzt“ mit Mengenabfrage |
+| `Entry panel` | Messeingabe: Felder `F`, Eintragen/Ändern/Löschen |
+| `Events` | Ereignisknöpfe (konfigurierbar), Intubation-Knopf, Einstellungen für Ereignisse und Infusionslösungen |
+| `Table` | `timeline()` (alle Einträge zeitlich sortiert), dynamische DTI-Spalten (`tcols()`, `dtiRateAt()`), `renderTable()` |
+| `Chart` | Verlaufskurve (SVG), nur auf Knopfdruck sichtbar |
+| `Rechner` | `renderRec()`, „Übernehmen“ in Medikamentenformular bzw. DTI |
+| `Dauertropfe` | DTI hinzufügen/ändern/stoppen, `openDti()`, `renderDti()` |
+| `Infusion` | Grundinfusion: Start, Ratenänderung, Stopp, `renderInf()` |
+| `Settings` | Medikamentenliste mit Konzentrationen und Phasen, Messintervall |
+| `Reset` | „Neues Protokoll“ (zweimal tippen) |
+| `PDF` | `buildPdf()` mit jsPDF/autotable, Speichern als Download |
+| `Init` | Erstes Zeichnen, Service Worker registrieren, dauerhaften Speicher anfordern |
+
+Gerendert wird bewusst einfach: Funktionen bauen HTML-Strings und setzen `innerHTML`.
+**Alle Werte aus dem Zustand gehen durch `esc()`**, bevor sie in HTML landen.
+
+## Datenmodell
+
+### Protokoll (`localStorage`-Schlüssel `narko.v1`)
+
+Ein einziges laufendes Protokoll pro Gerät, als JSON-Objekt `S`:
+
+```js
+{
+  p:   { name, besitzer, tierart, rasse, alter, geschl, gewicht, asa, eingriff, op, ass, nar },
+  v:   { temperament, hf, af, puls, sh, kfz, turgor, temp, bcs, ausk },        // Voruntersuchung
+  i:   { pos, size, tubus, tubzeit },                                            // IV-Katheter, Tubus, Intubation (HH:MM)
+  a:   { ende, extub, bbl, notiz },                                              // Abschluss (Zeiten als HH:MM)
+  meds:[ { ph: 'pra'|'ein'|'int', n, mgkg, mg, ml, r, t } ],                     // t = Zeitstempel ms oder null (noch nicht gegeben)
+  rows:[ { t, hf, spo2, etco2, fico2, af, temp, map, iso, kiefer, palp, atm, warm, inf, lage, ein } ],  // Messungen
+  ev:  [ { t, text } ],                                                          // Ereignisse
+  infs:[ { id, n, ch:[ { t, r } ], stop } ],                                     // Grundinfusion(en), r = ml/h
+  dti: [ { id, n, c, u: 'min'|'h', ch:[ { t, d, r } ], stop } ]                  // Dauertropfe: c mg/ml, d Dosis, r ml/h
+}
+```
+
+- Werte aus Eingabefeldern bleiben Text (z. B. `"27,4"`); gerechnet wird mit `num()`, das Komma versteht.
+- `rows[].inf` wird beim Eintragen einer Messung aus der laufenden Infusion gefüllt.
+  Die DTI-Spalten der Tabelle werden dagegen aus `dti[].ch` zum Zeitpunkt der Messung berechnet.
+- Neue Felder immer mit Vorgabewert nachrüsten (siehe `S.dti=S.dti||[]`), damit ältere gespeicherte Protokolle weiter laden.
+
+### Einstellungen (`localStorage`-Schlüssel `narko.cfg.v3`)
+
+```js
+{
+  drugs:  [ { n, c, ph: { pra, ein, int } } ],   // Medikamentenliste mit Konzentration mg/ml und Phasen
+  intv:   5,                                      // Messintervall in Minuten
+  events: [ 'OP-Beginn', 'ZSE', … ],              // Ereignisknöpfe
+  sols:   [ 'Sterofundin ISO', … ],               // Infusionslösungen, die erste ist vorausgewählt
+  evNoIntub: 1                                    // Migrationsmerker
+}
+```
+
+Beim Wechsel auf ein neues Format den Schlüssel hochzählen (`narko.cfg.v4`) und im Code die
+Übernahme aus dem alten Schlüssel ergänzen, wie es für v1/v2 → v3 gemacht ist.
+
+### Einstellungen und Protokolle gelten pro Gerät
+
+Es gibt noch keine zentrale Speicherung und keinen Export/Import der Einstellungen.
+Geplant ist eine Speicher-Schnittstelle mit wählbarem Ziel (lokal, Microsoft 365/SharePoint,
+eigener Server), siehe „Ausblick“.
+
+## Dosistabellen (dosen.js)
+
+`window.DOSEN` enthält je Tierart (`hund`, `katze`, `kaninchen`, `meerschweinchen`) Hinweise und Zeilen.
+Die Felder sind am Anfang der Datei erklärt. Wichtig:
+
+- `u` bestimmt die Rechnung: `kg` (Standard) = mg/kg → ml; `m2` = mg/m² Körperoberfläche
+  (Hund: `10,1 · Gewicht_g^(2/3) / 10000`); `min`/`h` = Dauertropf → ml/h; `max` = Höchstdosis.
+- `g` bestimmt die Gruppe im Rechner und welche Route in welcher Phase vorausgewählt wird
+  (`pra` → Prämedikation, `ein` → Einleitung, `ana`/`not`/`auf` → während der Narkose).
+- Zeilen werden über Wirkstoff (`w`) oder Präparat (`p`) gefunden, nicht über die Medikamentenliste.
+- Tierarten ohne Tabelle (z. B. Chinchilla) bekommen keinen Rechner, die App funktioniert sonst normal.
+- Atipamezol hat eine Sonderregel im Code (`atipCalc`): Volumen = gegebenes Medetomidin-Volumen,
+  bei Katzen die Hälfte, abzüglich bereits gegebenem Atipamezol.
+
+**Dosiswerte nie schätzen oder ergänzen.** Werte kommen ausschließlich aus dem Narkoserechner der Praxis
+bzw. von der verantwortlichen Tierärztin oder dem verantwortlichen Tierarzt. Offen sind derzeit:
+Fentanyl-DTI beim Hund und beim Kaninchen.
+
+## PDF
+
+`buildPdf()` baut das PDF mit jsPDF und autotable (A4 hoch): Kopf, Voruntersuchung, Medikamente der
+drei Phasen, Infusionen/Dauertropfe, IV-Katheter/Tubus, Verlaufstabelle mit farbigen Spalten
+(HF, EtCO2, Temp, MAP wie auf dem Papierbogen) und dynamischen DTI-Spalten, Abschluss, Fußzeile mit Seitenzahl.
+Die Standardschrift Helvetica kann deutsche Umlaute, aber keine Tiefstellung, daher „SpO2“, „EtCO2“.
+
+Gespeichert wird per Download. In einem claude.ai-Artifact (früherer Prototyp) läuft das Speichern über
+die `downloads`-Schnittstelle von Claude; dieser Zweig ist im Code noch vorhanden und schadet nicht.
+
+## Testen
+
+Vor jedem Commit:
+
+1. Lokal starten: `python3 -m http.server 8765` im Projektordner, dann http://localhost:8765/ öffnen.
+2. Automatischer Rauchtest (Playwright, siehe `tests/smoke_test.py`):
+   `pip install playwright && playwright install chromium`, Server starten, dann `python3 tests/smoke_test.py`.
+   Der Test spielt einen Narkoseablauf durch, prüft einige Rechenwerte gegen den Narkoserechner und erzeugt ein PDF.
+3. Bei Änderungen an der Oberfläche auch im Hochformat (ca. 800 px breit) ansehen.
+4. Bei Änderungen am Rechner die Mengen mit dem Narkoserechner der Praxis vergleichen.
+
+Der Service Worker ist nur unter HTTPS aktiv (nicht auf localhost über http). Offline-Verhalten
+deshalb auf der veröffentlichten Seite prüfen.
+
+## Bekannte Grenzen und Ausblick
+
+- Ein Protokoll pro Gerät; „Neues Protokoll“ löscht das alte. Geplant: Protokollliste, Abschluss sperrt.
+- Speicherung nur lokal. Geplant: Speicher-Schnittstelle mit wählbarem Ziel; zentrale Speicherung
+  (Microsoft 365/SharePoint), damit bei Tablet-Ausfall ein anderes Tablet übernehmen kann.
+- Dosistabellen nur im Code änderbar (`dosen.js`), noch nicht in der App.
+- Kein Export/Import der Einstellungen für ein zweites Tablet.
+- `index.html` ist groß; vor größeren Erweiterungen in mehrere Dateien aufteilen
+  (Oberfläche, Rechner, Infusionen, PDF, Speicherung). Neue JS-Dateien dann in `sw.js` → `FILES` eintragen.
+- Monitor-Anbindung (Mindray uMEC12) wäre nur mit nativer App möglich und ist nicht geplant.

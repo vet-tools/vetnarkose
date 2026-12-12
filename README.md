@@ -25,9 +25,12 @@ Elektronisches Narkoseprotokoll für Tierarztpraxen – gedacht für ein Tablet 
 
 - Die App ist ein Dokumentationswerkzeug und ersetzt keine Überwachung durch Monitor und Personal.
 - Medikamente und Konzentrationen in den Einstellungen sind Vorschläge und müssen von jeder Praxis mit den eigenen Präparaten abgeglichen werden.
-- Daten werden derzeit nur auf dem jeweiligen Gerät gespeichert. Das PDF ist das maßgebliche Dokument und gehört in die Patientenakte.
+- Daten und Einstellungen werden derzeit nur auf dem jeweiligen Gerät gespeichert. Das PDF ist das maßgebliche Dokument und gehört in die Patientenakte.
 
 ## Entwicklung
+
+Ausführliche Entwicklerdokumentation: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md) · Änderungen: [CHANGELOG.md](CHANGELOG.md) · Rauchtest: `tests/smoke_test.py`
+
 
 Reine Web-App ohne Build-Schritt: `index.html`, Dosistabellen in `dosen.js`, Service Worker (`sw.js`) für den Offline-Betrieb, PDF-Erzeugung mit jsPDF (in `lib/`).
 Nach Änderungen an Dateien in `sw.js` die `VERSION` erhöhen, damit installierte Apps die neue Version laden.

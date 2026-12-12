@@ -1,0 +1,55 @@
+# Änderungen
+
+Die Versionsnummer entspricht `VERSION` in `sw.js`.
+
+## v20 – 12.12.2026
+- Medikamente während der Narkose: Eingabe nur noch auf Knopfdruck („+ Medikament“), Liste in voller Breite.
+
+## v19
+- Voruntersuchung: Auswahlfeld BCS (1/9–9/9), auch im PDF.
+
+## v18
+- Infusion: 10 ml/kg/h vorausgewählt.
+
+## v16–v17
+- IV-Katheter: Position als Auswahlfeld (VGM re/li, HGM re/li) mit Freitext, Größe als Auswahl (Violett, Gelb, Blau, Rosa).
+
+## v15
+- Einleitung: Medikament zunächst ohne Dosis eintragen (Liste zeigt Spanne aus dem Rechner); „jetzt“ fragt die tatsächlich gespritzte Menge ab.
+
+## v14
+- Jeder Dauertropf erhält eine eigene Spalte in der Verlaufstabelle und im PDF (Rate zum Messzeitpunkt).
+- Infusionslösungen in den Einstellungen bearbeitbar; erste Lösung wird vorausgewählt.
+
+## v13
+- Atipamezol-Vorschlag aus gegebenem Medetomidin (Katze halbes, andere gleiches Volumen), bereits gegebene Menge wird abgezogen.
+- Hinweis, wenn die letzte Ketamin-Gabe weniger als 45 Minuten zurückliegt.
+
+## v12
+- Intubation als Knopf „Intubiert – jetzt“ in der Vorbereitung statt als Ereignis.
+
+## v10–v11
+- Ereignisse in den Einstellungen konfigurierbar; neue Standardliste mit ZSE, Zahn-Ex, Lokalanästhesie Q1–Q4.
+- Tabelle vergrößern/verkleinern über Pfeil neben „Messungen“.
+
+## v9
+- Narkosedauer zählt ab dem ersten gegebenen Einleitungsmedikament.
+- Route wird passend zur Phase vorausgewählt.
+- DTI-Auswahl nur noch mit Medikamenten, die eine DTI-Dosierung haben.
+
+## v7–v8
+- Messeingabe einklappbar („+ Messung“ in der Kopfleiste), Ansicht „Tabelle groß“.
+
+## v6
+- Dosis aus dem Rechner übernehmen: Knopf bei festem Wert, Schieberegler bei Spanne (Medikamente, DTI, Infusion).
+
+## v5
+- Eigener Bereich „Infusionen“ im Verlauf mit Grundinfusion und Dauertropfen.
+
+## v4
+- Narkoserechner (Hund, Katze, Kaninchen, Meerschweinchen) mit Mengen in ml bzw. ml/h, Hinweise bei Dosis außerhalb der Spanne.
+- Dauertropfe: hinzufügen, Rate ändern, stoppen; im Verlauf und im PDF.
+
+## v1–v3 – 12.12.2026
+- Erste Version als installierbare, offline-fähige Web-App: Vorbereitung, Verlauf mit Messungen, Ereignisse, Medikamente, Abschluss, PDF.
+- App-Symbol mit QRS-Komplex.
