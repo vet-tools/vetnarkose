@@ -1,6 +1,6 @@
 // Service Worker: hält die App offline verfügbar.
 // Bei jeder Änderung an den Dateien VERSION erhöhen, damit Tablets die neue Version laden.
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = 'vetnarkose-' + VERSION;
 const FILES = [
   './',

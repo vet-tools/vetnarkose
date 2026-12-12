@@ -40,6 +40,7 @@ header{background:var(--acc);color:#fff;position:sticky;top:0;z-index:5}
 #duechip{cursor:pointer}
 .hbtn{background:#fff;color:var(--acc);border:0;font-weight:700;min-height:38px;padding:4px 14px}
 .hbtn[hidden]{display:none}
+.tl{display:flex;align-items:center;gap:12px}.ico{width:44px;min-height:44px;padding:0;font-size:24px;font-weight:600;line-height:1}
 #entry.hide,body.tbig #infcard,body.tbig #medcard,body.tbig .proto.top{display:none}
 nav{max-width:1240px;margin:auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
 nav button{background:none;border:0;color:#fff;opacity:.75;border-radius:8px 8px 0 0;padding:8px 16px;flex:none}
@@ -51,7 +52,7 @@ main{max-width:1240px;margin:auto;padding:16px}
   <div class="hbar">
     <h1>VetNarkose</h1>
     <div id="pat">Kein Patient</div>
-    <div class="clock"><button class="hbtn" id="mbtn" hidden aria-expanded="false">+ Messung</button><span class="chip">Narkosedauer <b id="dur">–</b></span><span class="chip" id="duechip">Letzte Messung <b id="since">–</b></span></div>
+    <div class="clock"><span class="chip">Narkosedauer <b id="dur">–</b></span><span class="chip" id="duechip">Letzte Messung <b id="since">–</b></span><button class="hbtn" id="mbtn" hidden aria-expanded="false">+ Messung</button></div>
   </div>
   <nav role="tablist">
     <button role="tab" data-tab="vor" aria-selected="true">Vorbereitung</button>
@@ -228,7 +229,7 @@ main{max-width:1240px;margin:auto;padding:16px}
   </div>
   <div class="card" id="medcard"><h2>Medikament während der Narkose</h2><div id="m-int"></div></div>
   <div class="card">
-    <div class="th"><h2>Messungen</h2><div class="edact" style="margin:0"><button id="bigbtn" aria-pressed="false">Tabelle groß</button><button class="pri" id="evbtn" aria-expanded="false">Ereignis eintragen</button><button id="chartbtn" aria-expanded="false">Kurve anzeigen</button></div></div>
+    <div class="th"><div class="tl"><h2>Messungen</h2><button class="x ico" id="bigbtn" aria-pressed="false" aria-label="Tabelle vergrößern" title="Tabelle vergrößern">+</button></div><div class="edact" style="margin:0"><button class="pri" id="evbtn" aria-expanded="false">Ereignis eintragen</button><button id="chartbtn" aria-expanded="false">Kurve anzeigen</button></div></div>
     <div id="evbox" hidden>
       <div class="ev" id="evb"></div>
       <div class="edact" style="margin:8px 0 12px"><input id="evtxt" placeholder="Freitext, z. B. Blutung" style="flex:1"><button id="evadd">Eintragen</button></div>
@@ -357,7 +358,7 @@ const curTab=()=>$('nav [aria-selected=true]')?.dataset.tab;
 function showEntry(o){$('#entry').classList.toggle('hide',!o);$('#mbtn').setAttribute('aria-expanded',o);$('#mbtn').textContent=o?'Messung schließen':'+ Messung';if(o){window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#f-hf').focus({preventScroll:true}),250)}}
 $('#mbtn').onclick=()=>{if(curTab()!=='ver')goTab('ver');const o=$('#entry').classList.contains('hide');if(!o&&editIdx>=0){$('#cancel').click();return}showEntry(o)};
 $('#duechip').onclick=()=>{if(curTab()!=='ver')goTab('ver');showEntry(true)};
-$('#bigbtn').onclick=()=>{const on=!document.body.classList.contains('tbig');document.body.classList.toggle('tbig',on);$('#bigbtn').setAttribute('aria-pressed',on);$('#bigbtn').textContent=on?'Normale Ansicht':'Tabelle groß';if(on)window.scrollTo({top:0})};
+$('#bigbtn').onclick=()=>{const on=!document.body.classList.contains('tbig');document.body.classList.toggle('tbig',on);$('#bigbtn').setAttribute('aria-pressed',on);$('#bigbtn').textContent=on?'−':'+';$('#bigbtn').setAttribute('aria-label',on?'Tabelle verkleinern':'Tabelle vergrößern');$('#bigbtn').title=$('#bigbtn').getAttribute('aria-label');if(on)window.scrollTo({top:0})};
 
 /* Bound fields */
 const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
