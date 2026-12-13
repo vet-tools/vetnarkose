@@ -187,7 +187,7 @@ main{max-width:1240px;margin:auto;padding:16px}
 .pick:empty{display:none}
 .pk{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;background:var(--zone);border-radius:8px;padding:6px 12px}
 .pk input[type=range]{flex:1 1 220px;min-height:44px;accent-color:var(--acc);padding:0;border:0;background:none}
-.pk output{font-weight:700;color:var(--ink);min-width:11em}.pk .pkl{color:var(--mut)}
+.pk output{font-weight:700;color:var(--ink);min-width:11em;flex-basis:100%}.pk .pkl{color:var(--mut)}
 .pkone{margin-top:8px;background:var(--acc)!important;color:#fff;border-color:var(--acc)!important}
 </style>
 <section class="tab" id="t-ver">
@@ -598,7 +598,8 @@ function dtiHint(){dMixLine();const w=kg(),n=$('#d-n').value.trim(),d=num($('#d-
  $('#d-hint').innerHTML=esc(h)+(warn?`<span class="hint warn">${esc(warn)}</span>`:'');
  const pk=$('#d-pick'),c=num($('#d-c').value),zz=rowsFor(n,true).find(z=>z.u===$('#d-u').value);
  if(!zz||!w||!c){pk.innerHTML='';pk.dataset.key='';return}
- setupPick(pk,[n,zz.u,w,c].join('|'),{lo:zz.lo,hi:zz.hi,cur:d,label:v=>`${f4(v)} ${UL[zz.u]} = ${fmt(v*w*perU()/c,2)} ml/h`,apply:v=>{$('#d-d').value=f4(v);dRate()}})}
+ const VV=(dtiEdit!=null?S.dti.find(x=>x.id===dtiEdit)?.V:curMix?.V)||null;
+ setupPick(pk,[n,zz.u,w,c,VV].join('|'),{lo:zz.lo,hi:zz.hi,cur:d,label:v=>{const r=v*w*perU()/c;return `${f4(v)} ${UL[zz.u]} = ${fmt(r,2)} ml/h${VV&&r>0?' · reicht ca. '+dauer(VV/r):''}`},apply:v=>{$('#d-d').value=f4(v);dRate()}})}
 function dRate(){const w=kg(),c=num($('#d-c').value),d=num($('#d-d').value);if(w&&c&&isFinite(d))$('#d-r').value=fmt(d*w*perU()/c,2);dtiHint()}
 let curMix=null;
 $('#d-n').oninput=()=>{const z=rowsFor($('#d-n').value,true)[0];curMix=null;if(z){curMix=mix(z.w,z.c);$('#d-c').value=fmt(curMix?.c||z.c,5);$('#d-u').value=z.u}dRate()};

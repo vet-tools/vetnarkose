@@ -2,6 +2,9 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v29
+- DTI: Laufzeit der Spritze direkt am Schieberegler, aktualisiert sich beim Verschieben.
+
 ## v28
 - Verdünnungsrechner für Einzeltröpfe: Mischanleitung (erst NaCl, dann Wirkstoff dazu) für 50-, 20- und 10-ml-Spritzen auf Basis der Konzentrationen im Rechner; tatsächliche Konzentration wird verwendet; Laufzeit der Spritze bei höchster bzw. eingestellter Rate; Mischung im DTI gespeichert und im PDF.
 - Einstellungen: Skalenteilung der Perfusor-Spritzen.
