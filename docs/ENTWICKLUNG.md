@@ -204,6 +204,10 @@ Die Felder sind am Anfang der Datei erklärt. Wichtig:
   Konzentration aus den Einstellungen (`C.prep`). Nur Dauertropfe haben `c` = Arbeitskonzentration
   der Mischung; fehlt `c`, läuft der Tropf unverdünnt.
 - `ind` unterscheidet Zeilen desselben Wirkstoffs nach Indikation (z. B. „Atropin (CPR)“).
+- `nw:1` = nach Wirkung dosiert (Propofol, Alfaxalon i.v. zur Einleitung): Die Medikamenten-Eingabe warnt
+  nur, wenn die Dosis über der Spanne liegt, nicht darunter.
+- Die Kurzanleitung `docs/VetNarkose-Kurzanleitung.pdf` wird mit ausgeliefert (in `FILES` von `sw.js`, Knopf unter
+  „Über VetNarkose“); beim Ersetzen den Dateinamen beibehalten.
 - Tierarten ohne Tabelle (z. B. Chinchilla) bekommen keinen Rechner, die App funktioniert sonst normal.
 - Atipamezol hat eine Sonderregel im Code (`atipCalc`): Volumen = gegebenes Medetomidin-Volumen,
   bei Katzen die Hälfte, abzüglich bereits gegebenem Atipamezol.

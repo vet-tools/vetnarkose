@@ -7,9 +7,15 @@ Neue Einträge zuerst unter „Unveröffentlicht“ sammeln; beim Release wird d
 
 ## Unveröffentlicht
 
+## 0.2.0 – 2026-12-13
+
+- Propofol und Alfaxalon zur Einleitung (i.v.) werden nach Wirkung dosiert: Die App warnt nicht mehr, wenn die Dosis unter der Spanne liegt, nur noch darüber.
+- Kurzanleitung als PDF: Knopf „Kurzanleitung (PDF)“ unter Einstellungen → „Über VetNarkose“, auch offline verfügbar.
+- Fehler und Unstimmigkeiten lassen sich über ein Meldeformular auf GitHub melden (siehe README, „Fehler melden“).
+- Fehler behoben: Wurde die App zum ersten Mal geöffnet und danach ein Update angeboten, lud „Aktualisieren“ die neue Version nicht sofort, sondern erst beim nächsten Start.
 - Lizenz: VetNarkose steht jetzt unter der EUPL-1.2 (© 2026 Andreas Gebel). Copyright- und Lizenzhinweis unter Einstellungen → „Über VetNarkose“, Datei LICENSE im Projekt.
 
-**Dosisänderungen:** keine.
+**Dosisänderungen:** keine Dosiswerte geändert. In den Dosistabellen sind Propofol und Alfaxalon i.v. (Einleitung) bei Hund, Katze, Kaninchen und Meerschweinchen als „nach Wirkung“ markiert (nur Warnverhalten).
 
 ## 0.1.0 – 2026-12-13
 

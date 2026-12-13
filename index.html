@@ -345,7 +345,7 @@ main{max-width:1240px;margin:auto;padding:16px}
   <div class="card"><h2>Über VetNarkose</h2>
     <div id="about" class="proto" style="font-size:15px;color:var(--ink)"></div>
     <p class="proto" id="lic">© 2026 Andreas Gebel · Lizenz: <a href="https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12" target="_blank" rel="noopener">EUPL-1.2</a> · Quellcode: <a href="https://github.com/vet-tools/vetnarkose" target="_blank" rel="noopener">github.com/vet-tools/vetnarkose</a><br>Bereitgestellt ohne Gewähr und ohne Haftung, soweit gesetzlich zulässig (siehe Lizenz). Die App dokumentiert und rechnet; sie ersetzt keine Narkosekompetenz.<br>Enthält jsPDF und jsPDF-AutoTable (MIT-Lizenz).</p>
-    <div class="edact"><button id="newsbtn">Was ist neu?</button><button id="chkbtn">Nach Updates suchen</button></div>
+    <div class="edact"><button id="docbtn">Kurzanleitung (PDF)</button><button id="newsbtn">Was ist neu?</button><button id="chkbtn">Nach Updates suchen</button></div>
   </div>
 </section>
 <div id="newsbox" hidden><div class="nb"><h2 id="newsh">Was ist neu</h2><div id="newsbody"></div><div class="edact"><button class="pri" id="newsok">OK</button></div></div></div>
@@ -449,7 +449,7 @@ const rowsFor=(name,dti,t=tab())=>{const r=resolve(name);if(!t||!r.w)return[];re
 const mlTxt=a=>a.ml[0]==null?'(keine Konzentration hinterlegt)':rng(a.ml)+' ml';
 function medHint(name,route,mg,c){const t=tab(),w=kg(),rows=rowsFor(name,false);if(!rows.length)return null;
  const txt='Rechner ('+t.name+'): '+rows.map(z=>`${z.r} ${rng([z.lo,z.hi],f4)} ${UL[z.u||'kg']}${z.u==='max'?' max.':''}${w?' = '+mlTxt(amount(z,w,c)):''}`).join(' · ');
- let warn='';if(w&&isFinite(mg)){const z=rows.find(z=>z.r===route&&z.u!=='max');if(z){const a=amount(z,w).mg,lo=a[0],hi=a[1]??a[0];if(mg<lo*0.995||mg>hi*1.005)warn=z.hi!=null?`Dosis liegt außerhalb der Spanne (${z.r})`:`Dosis weicht vom Rechnerwert ab (${z.r})`}
+ let warn='';if(w&&isFinite(mg)){const z=rows.find(z=>z.r===route&&z.u!=='max');if(z){const a=amount(z,w).mg,lo=a[0],hi=a[1]??a[0];if(mg>hi*1.005||(!z.nw&&mg<lo*0.995))warn=z.nw?`Dosis liegt über der Spanne (${z.r})`:z.hi!=null?`Dosis liegt außerhalb der Spanne (${z.r})`:`Dosis weicht vom Rechnerwert ab (${z.r})`}
   const mx=rows.find(z=>z.u==='max');if(mx&&isLido(name)){const p=lidoPct(mg);if(p>=1)warn='Kumulative Höchstdosis überschritten (alle Appl.-Arten)';}else if(mx&&mg>mx.lo*w*1.005)warn='Höchstdosis überschritten'}
  if(isLido(name)&&lidoMax())return {txt:txt+' · '+lidoText(isFinite(mg)?mg:0),warn};
  return {txt,warn}}
@@ -823,10 +823,11 @@ const narkoseLaeuft=()=>!!(S.rows.length||S.ev.length||S.dti.length||S.infs.leng
 var swReg=null;
 function updUI(){const bar=$('#updbar');if(KANAL!=='beta'||!swReg?.waiting){if(!bar.hidden)bar.hidden=true;return}
  const run=narkoseLaeuft(),txt=run?'Neue Version verfügbar – Aktualisieren ist nach Narkoseende möglich.':'Neue Version verfügbar.';bar.hidden=false;$('#updbtn').disabled=run;if($('#updtxt').textContent!==txt)$('#updtxt').textContent=txt}
-$('#updbtn').onclick=()=>{if(!narkoseLaeuft())swReg?.waiting?.postMessage('SKIP_WAITING')};
+var updWanted=false;
+$('#updbtn').onclick=()=>{if(narkoseLaeuft()||!swReg?.waiting)return;updWanted=true;swReg.waiting.postMessage('SKIP_WAITING')};
 const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&KANAL!=='dev';
 if(swOK){const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtrl||reloading)return;reloading=true;location.reload()});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if((!hadCtrl&&!updWanted)||reloading)return;reloading=true;location.reload()});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;updUI();
   r.addEventListener('updatefound',()=>{const n=r.installing;n?.addEventListener('statechange',()=>{if(n.state==='installed')updUI()})});
   setInterval(()=>r.update().catch(()=>{}),(KANAL==='alpha'?5:30)*60000)}).catch(()=>{});
@@ -841,6 +842,7 @@ async function showNews(from,all){let s=await newsSecs();
  s=all?s.filter(x=>x.v||/unveröffentlicht/i.test(x.h)).slice(0,3):s.filter(x=>x.v&&vcmp(x.v,VB.version)<=0&&(from?vcmp(x.v,from)>0:vcmp(x.v,VB.version)===0));
  if(!s.length)return false;$('#newsh').textContent=all?'Änderungen':from?`Was ist neu seit ${from}`:`Was ist neu in ${VB.version}`;
  $('#newsbody').innerHTML=s.map(x=>`<h3>${esc(x.h)}</h3>${md(x.b)}`).join('');$('#newsbox').hidden=false;return true}
+$('#docbtn').onclick=()=>window.open('docs/VetNarkose-Kurzanleitung.pdf','_blank','noopener');
 $('#newsok').onclick=()=>{$('#newsbox').hidden=true};
 $('#newsbtn').onclick=()=>showNews(null,KANAL!=='beta');
 if(KANAL==='beta'&&VB.version){const k=PFX+'narko.seen',seen=localStorage.getItem(k);if(seen!==VB.version){showNews(seen&&vcmp(seen,VB.version)<0?seen:null).finally(()=>{try{localStorage.setItem(k,VB.version)}catch(e){}})}}

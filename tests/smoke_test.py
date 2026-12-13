@@ -145,6 +145,21 @@ async def main():
         await pg.click('nav [data-tab=rec]')
         check('Atipamezol aus altem Cepetor-Eintrag', 'Atipamezol i.m.\n0,05 ml' in await pg.inner_text('#rhead'), True)
 
+        # Nach Wirkung (Propofol/Alfaxalon i.v.): keine Warnung unter der Spanne, aber darüber
+        await pg.evaluate('''()=>{localStorage.setItem('narko.v1',JSON.stringify({p:{tierart:'Hund',gewicht:'20'},v:{},i:{},a:{},meds:[],rows:[],ev:[],dti:[],infs:[]}))}''')
+        await pg.reload()
+        await pg.wait_for_timeout(300)
+        async def ein_hint(name, mgkg):
+            await pg.fill('#m-ein .m-n', name)
+            await pg.select_option('#m-ein .m-r', 'i.v.')
+            await pg.fill('#m-ein .m-k', mgkg)
+            await pg.dispatch_event('#m-ein .m-k', 'input')
+            return await pg.inner_text('#m-ein .calc')
+        check('Propofol unter Spanne ohne Warnung', 'Spanne' in await ein_hint('Propofol', '1'), False)
+        check('Propofol über Spanne mit Warnung', 'über der Spanne' in await ein_hint('Propofol', '5'), True)
+        check('Alfaxalon unter Spanne ohne Warnung', 'Spanne' in await ein_hint('Alfaxalon', '0,5'), False)
+        check('Ketamin unter Spanne weiter mit Warnung', 'außerhalb der Spanne' in await ein_hint('Ketamin', '0,1'), True)
+
         check('Skriptfehler', errors, [])
         await b.close()
         print('Alle Prüfungen bestanden.')

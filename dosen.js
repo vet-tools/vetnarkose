@@ -16,6 +16,7 @@
 //        'min' = mg/kg/min (Dauertropf), 'h' = mg/kg/h (Dauertropf), 'max' = Höchstdosis mg/kg
 //   g    Gruppe: pra, ein, ana, not, auf (postoperativ)
 //   n    Hinweis (optional)
+//   nw   1 = nach Wirkung dosiert: keine Warnung, wenn die Dosis unter der Spanne liegt (nur darüber)
 
 // Wirkstoff-Kennung → Anzeigename
 window.WIRKSTOFFE = {
@@ -46,8 +47,8 @@ window.DOSEN = {
       { g:'pra', w:'midazolam',                 r:'i.m.',           lo:0.2,    hi:0.5 },
       { g:'pra', w:'ketamin',                   r:'i.m.',           lo:1,      hi:2 },
 
-      { g:'ein', w:'propofol',                  r:'i.v.',           lo:2,      hi:4 },
-      { g:'ein', w:'alfaxalon',                 r:'i.v.',           lo:1,      hi:2 },
+      { g:'ein', w:'propofol',                  r:'i.v.',           lo:2,      hi:4, nw:1 },
+      { g:'ein', w:'alfaxalon',                 r:'i.v.',           lo:1,      hi:2, nw:1 },
       { g:'ein', w:'propofol',                  r:'DTI',            lo:0.1,    hi:0.5,    u:'min' },
 
       { g:'ana', w:'methadon',                  r:'i.v.',           lo:0.1,    hi:0.5 },
@@ -86,8 +87,8 @@ window.DOSEN = {
       { g:'pra', w:'ketamin',                   r:'i.m.',           lo:2,      hi:4 },
       { g:'pra', w:'alfaxalon',                 r:'i.m.',           lo:1 },
 
-      { g:'ein', w:'propofol',                  r:'i.v.',           lo:2,      hi:4 },
-      { g:'ein', w:'alfaxalon',                 r:'i.v.',           lo:1,      hi:2 },
+      { g:'ein', w:'propofol',                  r:'i.v.',           lo:2,      hi:4, nw:1 },
+      { g:'ein', w:'alfaxalon',                 r:'i.v.',           lo:1,      hi:2, nw:1 },
       { g:'ein', w:'propofol',                  r:'DTI',            lo:0.1,    hi:0.5,    u:'min' },
       { g:'ein', w:'alfaxalon',                 r:'DTI',            lo:6,      hi:8,      u:'h' },
 
@@ -124,8 +125,8 @@ window.DOSEN = {
       { g:'pra', w:'medetomidin',               r:'i.m.',           lo:0.1,    hi:0.15 },
       { g:'pra', w:'ketamin',                   r:'i.m.',           lo:10,     hi:30 },
 
-      { g:'ein', w:'propofol',                  r:'i.v.',           lo:2,      hi:15 },
-      { g:'ein', w:'alfaxalon',                 r:'i.v.',           lo:1,      hi:5 }
+      { g:'ein', w:'propofol',                  r:'i.v.',           lo:2,      hi:15, nw:1 },
+      { g:'ein', w:'alfaxalon',                 r:'i.v.',           lo:1,      hi:5, nw:1 }
       // Fentanyl-DTI Kaninchen: Werte im Rechner prüfen, dann eintragen
     ]
   },
@@ -144,8 +145,8 @@ window.DOSEN = {
       { g:'pra', w:'ketamin',                   r:'i.m.',           lo:15,     hi:40 },
       { g:'pra', w:'midazolam',                 r:'i.m.',           lo:0.5,               n:'geschwächte oder kranke Tiere (nur Sedierung)' },
 
-      { g:'ein', w:'propofol',                  r:'i.v.',           lo:2,      hi:15 },
-      { g:'ein', w:'alfaxalon',                 r:'i.v.',           lo:1,      hi:5 }
+      { g:'ein', w:'propofol',                  r:'i.v.',           lo:2,      hi:15, nw:1 },
+      { g:'ein', w:'alfaxalon',                 r:'i.v.',           lo:1,      hi:5, nw:1 }
     ]
   }
 };

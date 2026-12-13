@@ -36,7 +36,7 @@ fi
 copy_tree() {  # $1 = Git-Ref oder leer (Arbeitsstand), $2 = Ziel
   mkdir -p "$2"
   if [ -n "$1" ]; then git archive "$1" | tar -x -C "$2"; else git ls-files -z | xargs -0 -I{} cp --parents {} "$2"; fi
-  rm -rf "$2/.github" "$2/tests" "$2/docs" "$2/CLAUDE.md"
+  rm -rf "$2/.github" "$2/tests" "$2/docs/ENTWICKLUNG.md" "$2/CLAUDE.md"   # Kurzanleitung (docs/*.pdf) wird mit ausgeliefert
 }
 iso() { TZ=Europe/Berlin git log -1 --format=%cd --date=format-local:%Y-%m-%dT%H:%M "$1"; }
 

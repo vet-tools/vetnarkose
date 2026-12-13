@@ -15,6 +15,7 @@ const FILES = [
   'version.js',
   'dosen.js',
   'CHANGELOG.md',
+  'docs/VetNarkose-Kurzanleitung.pdf',
   'manifest.webmanifest',
   'lib/jspdf.umd.min.js',
   'lib/jspdf.plugin.autotable.min.js',
