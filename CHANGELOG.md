@@ -1,114 +1,136 @@
 # Änderungen
 
-Die Versionsnummer entspricht `VERSION` in `sw.js`.
+Versionen nach dem Schema MAJOR.MINOR.PATCH (siehe docs/ENTWICKLUNG.md, „Versionen und Releases“).
+Jede Version hat einen Abschnitt `## X.Y.Z – JJJJ-MM-TT`; die App zeigt ihn beim ersten Start als „Was ist neu“.
+Änderungen an den Dosistabellen stehen immer unter **Dosisänderungen:**.
+Neue Einträge zuerst unter „Unveröffentlicht“ sammeln; beim Release wird daraus der Versionsabschnitt.
 
-## v38
+## Unveröffentlicht
+
+## 0.1.0 – 2026-12-13
+
+Erstes Release. Ab jetzt gibt es Versionsnummern und zwei Kanäle.
+
+- **Beta** (Hauptadresse) zeigt nur freigegebene Versionen und weist sichtbar darauf hin, dass es eine Testversion ist: bitte mit erhöhter Vorsicht verwenden und Werte gegenprüfen.
+- **Alpha** (/alpha/) zeigt den aktuellen Entwicklungsstand, nur zum Testen, mit eigenen, getrennten Daten.
+- Updates kommen nicht mehr von selbst: Bei einer neuen Version erscheint „Neue Version verfügbar“, übernommen wird sie erst mit „Aktualisieren“ – und nicht während einer laufenden Narkose.
+- Versionsnummer im Kopf, unter Einstellungen → „Über VetNarkose“ und im PDF-Fuß (mit Hinweis „Dosistabellen: Standard“).
+- „Was ist neu“ beim ersten Start einer neuen Version.
+- Funktionsumfang wie bisher: Protokoll, Rechner, Dauertropfe mit Verdünnungsrechner, Lokalanästhesie mit Lidocain-Zähler, Konzentrationen aus den Einstellungen, PDF.
+
+**Dosisänderungen:** keine.
+
+## Entwicklungsstand vor 0.1.0
+
+Interne Stände v1–v38 (Service-Worker-Version), vor Einführung der Versionsnummern.
+
+### v38
 - DTI ändern: Keine falsche Warnung „Konzentration weicht ab“ mehr, wenn die Mischung leicht vom Rechnerwert abweicht (z. B. Ketamin 0,9901 statt 1 mg/ml). Die Rechnerzeile im DTI-Feld rechnet die ml/h mit der tatsächlichen Konzentration.
 
-## v37
+### v37
 - Fehler behoben: Lief beim Update auf v36 kurz die neue App mit der alten Dosistabelle aus dem Zwischenspeicher, wurden die Einstellungen ohne Wirkstoff-Zuordnung übernommen; danach fehlten die Dosis-Regler bei den Medikamenten. Die App ordnet solche Einträge beim Start jetzt selbst neu zu.
 - Service Worker lädt alle Dateien zuerst aus dem Netz (offline weiter aus dem Cache), damit App und Dosistabelle immer zusammenpassen.
 
-## v36
+### v36
 - Konzentrationen kommen nur noch aus einer Liste in den Einstellungen („Wirkstoffe und Konzentrationen“). Rechner, Medikamenteneingabe, Verdünnungsrechner, Lidocain-Zähler und PDF rechnen damit einheitlich (vorher konnten Eingabe und Rechner bei geänderter Konzentration verschiedene ml zeigen).
 - Mehrere Konzentrationen je Wirkstoff möglich, eine davon als Standard; Spalte „Flasche ml“ für Fertiglösungen (Dobutamin 50 ml).
 - `dosen.js` ohne Präparate und Handelsnamen, Wirkstoffe mit fester Kennung; Hinweistexte nennen Wirkstoffe (Medetomidin, Atipamezol, Butorphanol). Dosierungen unverändert.
 - Lokalanästhesie: Lidocain-Konzentration wählbar (Einträge mit Häkchen „LA“), wird bei jeder Gabe gespeichert und in Verlauf und PDF angezeigt.
 - Einstellungen werden aus `narko.cfg.v3` übernommen (neuer Schlüssel `narko.cfg.v4`); ältere Protokolle laden und rechnen unverändert.
 
-## v35
+### v35
 - Lokalanästhesie bei allen Eingriffen (Zahn-OP mit Quadranten): Menge Lidocain 1 % optional erfassen, wird als Gabe mit Appl. „LA“ gespeichert.
 - Zähler für die kumulative Lidocain-Höchstdosis (LA, i.v., DTI zusammen): Anzeige im Verlauf, beim Eintragen, im DTI-Feld (Zeit bis zur Höchstdosis), im Rechner und im PDF; Hinweis ab 80 % und bei Erreichen.
 
-## v34
+### v34
 - Rechner Hund und Katze: Lidocain-Höchstdosis als „Kumulative Höchstdosis alle Appl.-Arten“, Applikation „alle“.
 
-## v33
+### v33
 - Rechner: Hinweise bei Propofol („nach Wirkung“) und Methadon i.v. entfernt; Abschnitt „Aufwachphase“ heißt jetzt „Postoperativ“.
 
-## v31–v32
+### v31–v32
 - DTI: Beim Auswählen eines Wirkstoffs wird die Dosis auf den Startwert des Reglers (unteres Ende der Spanne) gesetzt, sodass Rate und Laufzeit sofort berechnet sind.
 
-## v30
+### v30
 - DTI: Regler „Verdünnung“ (stärker verdünnt bis unverdünnt) in aufziehbaren Stufen der gewählten Spritze; Dosis bleibt, Rate und Laufzeit werden neu berechnet; Hinweis bei eigener Verdünnung statt Standard.
 
-## v29
+### v29
 - DTI: Laufzeit der Spritze direkt am Schieberegler, aktualisiert sich beim Verschieben.
 
-## v28
+### v28
 - Verdünnungsrechner für Einzeltröpfe: Mischanleitung (erst NaCl, dann Wirkstoff dazu) für 50-, 20- und 10-ml-Spritzen auf Basis der Konzentrationen im Rechner; tatsächliche Konzentration wird verwendet; Laufzeit der Spritze bei höchster bzw. eingestellter Rate; Mischung im DTI gespeichert und im PDF.
 - Einstellungen: Skalenteilung der Perfusor-Spritzen.
 
-## v27
+### v27
 - Rechner Hund: Fentanyl-DTI korrigiert auf 0,012–0,036 mg/kg/h (12–36 µg/kg/h) bei 0,01 mg/ml (Fentanyl-Tropf 10 µg/ml).
 
-## v26
+### v26
 - Rechner Hund: Fentanyl-DTI ergänzt (0,0002–0,0006 mg/kg/h, 0,001 mg/ml) nach Korrektur im Narkoserechner der Praxis.
 
-## v25
+### v25
 - Hinweis-Freitextfelder bei Patient/Team und Voruntersuchung (auch im PDF); Felder Operateur, Assistenz, Narkose schmal für Kürzel.
 
-## v24
+### v24
 - Bei „Sichere Brust-Bauchlage“ bleiben Narkosedauer und „Letzte Messung“ stehen (abgeblendet mit ■), keine Rot-Erinnerung mehr.
 
-## v23
+### v23
 - Ereignisse nicht mehr in den Einstellungen konfigurierbar.
 - Eingriff „Zahn-OP“ auswählbar: Ereignisse dann mit Quadranten Q1–Q4 (Mehrfachauswahl) kombiniert mit ZSE, Zahn-Ex, Naht oder Lokalanästhesie; ohne OP-Beginn.
 
-## v22
+### v22
 - Verlauf: „+ Messung“ zusätzlich neben „+ Ereignis“; Liste „Medikamente während der Narkose“ ein- und ausklappbar (Pfeil), eingeklappt mit Anzahl.
 
-## v21
+### v21
 - Knöpfe vereinheitlicht: „+ DTI“ und „+ Ereignis“ (geöffnet jeweils „Schließen“).
 
-## v20 – 12.12.2026
+### v20 – 12.12.2026
 - Medikamente während der Narkose: Eingabe nur noch auf Knopfdruck („+ Medikament“), Liste in voller Breite.
 
-## v19
+### v19
 - Voruntersuchung: Auswahlfeld BCS (1/9–9/9), auch im PDF.
 
-## v18
+### v18
 - Infusion: 10 ml/kg/h vorausgewählt.
 
-## v16–v17
+### v16–v17
 - IV-Katheter: Position als Auswahlfeld (VGM re/li, HGM re/li) mit Freitext, Größe als Auswahl (Violett, Gelb, Blau, Rosa).
 
-## v15
+### v15
 - Einleitung: Medikament zunächst ohne Dosis eintragen (Liste zeigt Spanne aus dem Rechner); „jetzt“ fragt die tatsächlich gespritzte Menge ab.
 
-## v14
+### v14
 - Jeder Dauertropf erhält eine eigene Spalte in der Verlaufstabelle und im PDF (Rate zum Messzeitpunkt).
 - Infusionslösungen in den Einstellungen bearbeitbar; erste Lösung wird vorausgewählt.
 
-## v13
+### v13
 - Atipamezol-Vorschlag aus gegebenem Medetomidin (Katze halbes, andere gleiches Volumen), bereits gegebene Menge wird abgezogen.
 - Hinweis, wenn die letzte Ketamin-Gabe weniger als 45 Minuten zurückliegt.
 
-## v12
+### v12
 - Intubation als Knopf „Intubiert – jetzt“ in der Vorbereitung statt als Ereignis.
 
-## v10–v11
+### v10–v11
 - Ereignisse in den Einstellungen konfigurierbar; neue Standardliste mit ZSE, Zahn-Ex, Lokalanästhesie Q1–Q4.
 - Tabelle vergrößern/verkleinern über Pfeil neben „Messungen“.
 
-## v9
+### v9
 - Narkosedauer zählt ab dem ersten gegebenen Einleitungsmedikament.
 - Route wird passend zur Phase vorausgewählt.
 - DTI-Auswahl nur noch mit Medikamenten, die eine DTI-Dosierung haben.
 
-## v7–v8
+### v7–v8
 - Messeingabe einklappbar („+ Messung“ in der Kopfleiste), Ansicht „Tabelle groß“.
 
-## v6
+### v6
 - Dosis aus dem Rechner übernehmen: Knopf bei festem Wert, Schieberegler bei Spanne (Medikamente, DTI, Infusion).
 
-## v5
+### v5
 - Eigener Bereich „Infusionen“ im Verlauf mit Grundinfusion und Dauertropfen.
 
-## v4
+### v4
 - Narkoserechner (Hund, Katze, Kaninchen, Meerschweinchen) mit Mengen in ml bzw. ml/h, Hinweise bei Dosis außerhalb der Spanne.
 - Dauertropfe: hinzufügen, Rate ändern, stoppen; im Verlauf und im PDF.
 
-## v1–v3 – 12.12.2026
+### v1–v3 – 12.12.2026
 - Erste Version als installierbare, offline-fähige Web-App: Vorbereitung, Verlauf mit Messungen, Ereignisse, Medikamente, Abschluss, PDF.
 - App-Symbol mit QRS-Komplex.

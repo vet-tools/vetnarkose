@@ -30,6 +30,15 @@ label{display:block;font-size:13px;color:var(--mut);font-weight:500}
 
 <style>
 header{background:var(--acc);color:#fff;position:sticky;top:0;z-index:5}
+#alphabar{background:#c1121f;color:#fff;font-weight:700;text-align:center;padding:6px 12px;font-size:15px;letter-spacing:.02em}
+#verchip{font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:1px 7px;margin-left:-12px;align-self:center;white-space:nowrap}
+#verchip.beta{background:#fde68a;color:#78350f;border-color:#fde68a}#verchip.alpha{background:#fff;color:#c1121f;border-color:#fff}
+#updbar[hidden]{display:none}#updbar{background:#065f46;color:#fff;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 12px;font-size:15px}
+#updbar button{background:#fff;color:#065f46;border-color:#fff;font-weight:600;min-height:38px;padding:4px 14px}#updbar button:disabled{opacity:.6;cursor:not-allowed}
+.proto.top.kbeta{background:light-dark(#fef3c7,#3a2e0a);color:light-dark(#78350f,#fde68a);border:1px solid light-dark(#f59e0b,#a16207);border-radius:8px;padding:8px 12px;font-size:14px}
+#newsbox{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}#newsbox[hidden]{display:none}
+#newsbox .nb{background:var(--bg);color:var(--ink);border-radius:12px;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:18px 20px}
+#newsbody h3{font-size:16px;margin:14px 0 4px}#newsbody ul{margin:4px 0;padding-left:20px}#newsbody li{margin:2px 0}
 .hbar{max-width:1240px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 .hbar h1{font-size:22px}
 #pat{font-weight:500;opacity:.95;flex:1}
@@ -61,8 +70,9 @@ main{max-width:1240px;margin:auto;padding:16px}
 .proto{font-size:13px;color:var(--mut);margin:0 0 12px}
 </style>
 <header>
+  <div id="alphabar" hidden></div>
   <div class="hbar">
-    <h1>VetNarkose</h1>
+    <h1>VetNarkose</h1><span id="verchip"></span>
     <div id="pat">Kein Patient</div>
     <div class="clock"><span class="chip">Narkosedauer <b id="dur">–</b></span><span class="chip" id="duechip">Letzte Messung <b id="since">–</b></span><button class="hbtn" id="mbtn" hidden aria-expanded="false">+ Messung</button></div>
   </div>
@@ -73,10 +83,11 @@ main{max-width:1240px;margin:auto;padding:16px}
     <button role="tab" data-tab="abs" aria-selected="false">Abschluss &amp; PDF</button>
     <button role="tab" data-tab="set" aria-selected="false">Einstellungen</button>
   </nav>
+  <div id="updbar" hidden><span id="updtxt">Neue Version verfügbar.</span><button id="updbtn">Aktualisieren</button></div>
 </header>
 
 <main>
-<p class="proto top">Testversion: Daten bleiben nur auf diesem Gerät. Bitte vorerst parallel zum Papierprotokoll testen.</p>
+<p class="proto top" id="kanalhint">Testversion: Daten bleiben nur auf diesem Gerät. Bitte vorerst parallel zum Papierprotokoll testen.</p>
 
 <style>
 .tab{display:none}.tab.on{display:block}
@@ -330,16 +341,26 @@ main{max-width:1240px;margin:auto;padding:16px}
   <div class="card"><h2>Messintervall</h2>
     <div class="grid"><div><label>Erinnerung nach (Minuten)</label><input id="intv" inputmode="numeric"></div></div>
   </div>
+  <div class="card"><h2>Über VetNarkose</h2>
+    <div id="about" class="proto" style="font-size:15px;color:var(--ink)"></div>
+    <div class="edact"><button id="newsbtn">Was ist neu?</button><button id="chkbtn">Nach Updates suchen</button></div>
+  </div>
 </section>
+<div id="newsbox" hidden><div class="nb"><h2 id="newsh">Was ist neu</h2><div id="newsbody"></div><div class="edact"><button class="pri" id="newsok">OK</button></div></div></div>
 </main>
 
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="lib/jspdf.plugin.autotable.min.js"></script>
+<script src="version.js"></script>
 <script src="dosen.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Kanal: Beta (Hauptadresse, Release), Alpha (/alpha/, Stand von main), dev (lokal). Alpha hat eigene Speicherschlüssel. */
+const VB=window.VN_BUILD||{kanal:'dev'};
+const KANAL=location.pathname.includes('/alpha/')?'alpha':VB.kanal==='beta'?'beta':'dev';
+const PFX=KANAL==='alpha'?'alpha.':'';
 const KEY='narko.v1', CKEY='narko.cfg.v4';
 /* Wirkstoffe: Kennung ↔ Name (aus dosen.js). Alte Handelsnamen nur noch zum Lesen alter Protokolle. */
 const WS=()=>window.WIRKSTOFFE||{};
@@ -350,12 +371,12 @@ const wIdOf=name=>{const n=(name||'').trim().toLowerCase();if(!n)return null;if(
 const DEF=()=>[['Butorphanol',10,'pi'],['Buprenorphin',0.3,'pi'],['Methadon',10,'pi'],['Medetomidin',1,'pi'],['Acepromazin',0.5,'pi'],['Midazolam',5,'pei'],['Ketamin',100,'pei'],['Alfaxalon',10,'pei'],['Propofol',10,'ei'],['Maropitant',10,'pi'],['Meloxicam',5,'pi'],['Robenacoxib',20,'pi'],['Metamizol',500,'pi'],['Etamsylat',125,'pi'],['Atropin',0.5,'i'],['Lidocain',10,'il'],['Fentanyl',0.05,'i'],['Adrenalin',1,'i'],['Naloxon',0.4,'i'],['Flumazenil',0.1,'i'],['Calciumgluconat',100,'i'],['Atipamezol',5,'i'],['Dopamin',10,''],['Dobutamin',5,'',50]].map(([n,c,f,V])=>({n,c,ph:{pra:f.includes('p'),ein:f.includes('e'),int:f.includes('i'),la:f.includes('l')},...(V?{V}:{})}));
 const toPrep=(list)=>{const seen=new Set();return list.map(d=>{const w=wIdOf(d.n),p={w,n:d.n,c:d.c,std:!!w&&!seen.has(w),ph:{pra:!!d.ph?.pra,ein:!!d.ph?.ein,int:!!d.ph?.int,la:d.ph?.la??w==='lidocain'}};if(d.V)p.V=d.V;if(w)seen.add(w);return p})};
 const blank=()=>({p:{},v:{},i:{},a:{},meds:[],rows:[],ev:[],dti:[],infs:[]});
-const load=(k)=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const load=(k)=>{try{return JSON.parse(localStorage.getItem(PFX+k))}catch(e){return null}};
 let S=load(KEY)||blank(), C=load(CKEY);
 if(!C){const o3=load('narko.cfg.v3'),o=o3||load('narko.cfg.v2')||load('narko.cfg.v1');let list;
  if(o3?.drugs){list=o3.drugs.map(d=>({...d}));DEF().filter(d=>['Dopamin','Dobutamin'].includes(d.n)&&!list.some(x=>wIdOf(x.n)===wIdOf(d.n))).forEach(d=>list.push(d))}
  else{list=DEF();const names=list.map(d=>d.n);(o?.drugs||[]).forEach(d=>{if(d.n&&!names.includes(d.n))list.push({n:d.n,c:d.c,ph:d.ph||{pra:true,ein:true,int:true}})})}
- C={prep:toPrep(list),intv:o?.intv||5,sols:o?.sols||null,skala:o?.skala||null,spr:o?.spr||50};try{localStorage.setItem(CKEY,JSON.stringify(C))}catch(e){}}
+ C={prep:toPrep(list),intv:o?.intv||5,sols:o?.sols||null,skala:o?.skala||null,spr:o?.spr||50};try{localStorage.setItem(PFX+CKEY,JSON.stringify(C))}catch(e){}}
 if(!C.prep)C.prep=toPrep(DEF());
 /* Einträge ohne Wirkstoff-Kennung neu zuordnen (z. B. wenn beim Update kurz eine alte dosen.js geladen war) */
 C.prep.forEach(p=>{if(!p.w){const w=wIdOf(p.n);if(w)p.w=w}});
@@ -363,8 +384,8 @@ C.prep.forEach(p=>{if(!p.w){const w=wIdOf(p.n);if(w)p.w=w}});
 S.dti=S.dti||[];S.infs=S.infs||[];
 const SOLS=()=>['Sterofundin ISO','Ringer-Laktat','NaCl 0,9 %','Glucose 5 %'];if(C&&!C.sols)C.sols=SOLS();
 if(C&&!C.skala)C.skala={50:1,20:1,10:0.5};if(C&&!C.spr)C.spr=50;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const saveC=()=>{try{localStorage.setItem(CKEY,JSON.stringify(C))}catch(e){}};
+const save=()=>{try{localStorage.setItem(PFX+KEY,JSON.stringify(S))}catch(e){}};
+const saveC=()=>{try{localStorage.setItem(PFX+CKEY,JSON.stringify(C))}catch(e){}};
 const hm=t=>{if(t==null)return'';const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const fromHM=(s,base)=>{if(!s)return base||Date.now();const d=new Date(base||Date.now());const[h,m]=s.split(':');d.setHours(+h,+m,0,0);return d.getTime()};
 const num=v=>parseFloat(String(v||'').replace(',','.'));
@@ -450,7 +471,7 @@ document.addEventListener('input',e=>{const b=e.target.dataset?.b;if(!b)return;c
 const start=()=>{const ein=S.meds.filter(m=>m.ph==='ein'&&m.t).map(m=>m.t);if(ein.length)return Math.min(...ein);const e=S.ev.find(x=>x.text==='Narkosebeginn');return e?e.t:null};
 function head(){const p=S.p;$('#pat').textContent=[p.name,p.tierart,p.gewicht&&p.gewicht+' kg',p.eingriff].filter(Boolean).join(' · ')||'Kein Patient';tick()}
 function endT(){const e=S.ev.filter(x=>x.text==='Sichere Brust-Bauchlage').map(x=>x.t);if(e.length)return Math.min(...e);return S.a.bbl?fromHM(S.a.bbl,start()||S.rows[0]?.t||Date.now()):null}
-function tick(){renderLido();const s=start(),en=endT(),now=en?Math.min(Date.now(),en):Date.now();$$('.clock .chip').forEach(c=>c.classList.toggle('stop',!!en));const m=x=>{const t=Math.floor(x/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function tick(){renderLido();if(typeof updUI==='function')updUI();const s=start(),en=endT(),now=en?Math.min(Date.now(),en):Date.now();$$('.clock .chip').forEach(c=>c.classList.toggle('stop',!!en));const m=x=>{const t=Math.floor(x/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
  $('#dur').textContent=s?m(now-s).replace(/:\d\d$/,'')+' min':'–';
  const last=S.rows.length?Math.max(...S.rows.map(r=>r.t)):null;$('#since').textContent=last?m(now-last):'–';
  $('#duechip').classList.toggle('due',!!last&&!en&&!S.a.ende&&now-last>=(num(C.intv)||5)*60000)}
@@ -776,7 +797,7 @@ function buildPdf(){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',fo
  doc.autoTable({theme:'grid',styles:{...st,fontSize:8,halign:'center',cellPadding:1.1},headStyles:{fillColor:[18,64,224],fontSize:7.5},head:[T.head.map(c=>c[0])],body,columnStyles:{[NC-1]:{halign:'left',cellWidth:NC>16?18:24}},
   didParseCell:d=>{if(d.section==='body'&&fills[d.column.index]&&d.cell.colSpan===1)d.cell.styles.fillColor=fills[d.column.index];if(d.section==='body'&&d.cell.colSpan>1)d.cell.styles.halign='left'}});
  doc.autoTable({theme:'grid',styles:st,columnStyles:{0:{fontStyle:'bold',cellWidth:50}},body:[['Narkoseende (Iso aus)',a.ende||''],['Extubation',a.extub||''],['Sichere Brust-Bauchlage',a.bbl||''],['Narkoseverlauf / sonstiges',a.notiz||'']]});
- const n=doc.getNumberOfPages();for(let k=1;k<=n;k++){doc.setPage(k);doc.setFontSize(8);doc.setTextColor(110);doc.text(`${[p.besitzer,p.tierart,p.name].filter(Boolean).join(', ')} · ${ds} · Seite ${k}/${n}`,14,290)}
+ const n=doc.getNumberOfPages();for(let k=1;k<=n;k++){doc.setPage(k);doc.setFontSize(8);doc.setTextColor(110);doc.text(`${[p.besitzer,p.tierart,p.name].filter(Boolean).join(', ')} · ${ds} · Seite ${k}/${n}`,14,287);doc.text(pdfVer(),14,291)}
  return {doc,name:`Narkoseprotokoll ${(p.name||'Patient').replace(/[^\p{L}\p{N} _.-]/gu,'')} ${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}-${String(d0.getDate()).padStart(2,'0')}.pdf`}}
 $('#pdf').onclick=async()=>{const msg=$('#msg');if(!window.jspdf){msg.textContent='PDF-Bibliothek nicht geladen. App einmal mit Internetverbindung neu laden.';return}
  const {doc,name}=buildPdf();const blob=doc.output('blob');
@@ -784,9 +805,47 @@ $('#pdf').onclick=async()=>{const msg=$('#msg');if(!window.jspdf){msg.textConten
  if(window.claude){msg.textContent='Speichern ist in dieser Ansicht nicht verfügbar.';return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();msg.textContent='PDF erstellt: '+name};
 
+/* Kanal, Version, Updates, Was ist neu */
+const fmtDT=iso=>{if(!iso)return'';const d=new Date(iso);return isNaN(d)?String(iso):d.toLocaleDateString('de-DE')+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};
+const shortC=c=>String(c||'').slice(0,7);
+const alphaTxt=()=>`nach ${VB.nach||'–'} · ${fmtDT(VB.datum)} · ${shortC(VB.commit)}`;
+const pdfVer=()=>(KANAL==='beta'?`VetNarkose ${VB.version} (Beta-Testversion)`:KANAL==='alpha'?`VetNarkose ALPHA ${alphaTxt()} – nicht für echte Narkosen`:'VetNarkose Entwicklungsstand')+' · Dosistabellen: Standard';
+function renderKanal(){const chip=$('#verchip');chip.textContent=KANAL==='beta'?'Beta '+(VB.version||''):KANAL==='alpha'?'ALPHA':'Entwicklung';chip.className=KANAL;
+ if(KANAL==='alpha'){const b=$('#alphabar');b.hidden=false;b.textContent='ALPHA – nur zum Testen, nicht für echte Narkosen · '+alphaTxt()}
+ const h=$('#kanalhint');
+ if(KANAL==='beta'){h.classList.add('kbeta');h.innerHTML=`<b>Beta-Testversion ${esc(VB.version)}</b> – noch in Erprobung. Bitte mit erhöhter Vorsicht verwenden und alle Dosierungen, Mengen und Raten gegenprüfen. Daten bleiben nur auf diesem Gerät.`}
+ else if(KANAL==='alpha')h.textContent='Alpha: eigene Daten, getrennt von der Beta, nur auf diesem Gerät.';
+ $('#about').innerHTML=[['Kanal',KANAL==='beta'?'Beta (freigegebene Testversion)':KANAL==='alpha'?'Alpha (aktueller Entwicklungsstand, nur zum Testen)':'Entwicklungsstand (lokal)'],['Version',KANAL==='beta'?VB.version:KANAL==='alpha'?'keine eigene Nummer, nach '+(VB.nach||'–'):''],['Stand',fmtDT(VB.datum)],['Commit',shortC(VB.commit)],['Dosistabellen','Standard (dosen.js)']].filter(r=>r[1]).map(([k,v])=>`<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join('')}
+/* Narkose läuft = im Protokoll steht schon etwas, aber noch kein Narkoseende und keine sichere Brust-Bauchlage */
+const narkoseLaeuft=()=>!!(S.rows.length||S.ev.length||S.dti.length||S.infs.length||S.meds.some(m=>m.t))&&!endT()&&!S.a.ende;
+var swReg=null;
+function updUI(){const bar=$('#updbar');if(KANAL!=='beta'||!swReg?.waiting){if(!bar.hidden)bar.hidden=true;return}
+ const run=narkoseLaeuft(),txt=run?'Neue Version verfügbar – Aktualisieren ist nach Narkoseende möglich.':'Neue Version verfügbar.';bar.hidden=false;$('#updbtn').disabled=run;if($('#updtxt').textContent!==txt)$('#updtxt').textContent=txt}
+$('#updbtn').onclick=()=>{if(!narkoseLaeuft())swReg?.waiting?.postMessage('SKIP_WAITING')};
+const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&KANAL!=='dev';
+if(swOK){const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtrl||reloading)return;reloading=true;location.reload()});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;updUI();
+  r.addEventListener('updatefound',()=>{const n=r.installing;n?.addEventListener('statechange',()=>{if(n.state==='installed')updUI()})});
+  setInterval(()=>r.update().catch(()=>{}),(KANAL==='alpha'?5:30)*60000)}).catch(()=>{});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)swReg?.update().catch(()=>{})})}
+$('#chkbtn').onclick=async()=>{const b=$('#chkbtn');if(!swReg){b.textContent='Updates nur in Beta und Alpha';return}b.textContent='Suche …';try{await swReg.update()}catch(e){}setTimeout(()=>{b.textContent=swReg.waiting||swReg.installing?'Neue Version gefunden':'Keine neue Version';updUI()},1500)};
+const vnum=v=>String(v||'').split('.').map(x=>+x||0);
+const vcmp=(a,b)=>{const x=vnum(a),y=vnum(b);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0};
+const mdInl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+function md(t){let h='',ul=false;t.split('\n').forEach(l=>{const m=l.match(/^\s*[-*] (.*)/);if(m){if(!ul){h+='<ul>';ul=true}h+='<li>'+mdInl(m[1])+'</li>';return}if(ul){h+='</ul>';ul=false}if(/^###\s/.test(l))h+='<h3>'+mdInl(l.replace(/^###\s*/,''))+'</h3>';else if(l.trim())h+='<p style="margin:4px 0">'+mdInl(l)+'</p>'});return h+(ul?'</ul>':'')}
+async function newsSecs(){const t=await fetch('CHANGELOG.md').then(r=>r.ok?r.text():'').catch(()=>'');return t.split(/^## /m).slice(1).map(x=>{const i=x.indexOf('\n');return {h:x.slice(0,i<0?x.length:i).trim(),b:i<0?'':x.slice(i+1),v:(x.match(/^\d+\.\d+\.\d+/)||[null])[0]}})}
+async function showNews(from,all){let s=await newsSecs();
+ s=all?s.filter(x=>x.v||/unveröffentlicht/i.test(x.h)).slice(0,3):s.filter(x=>x.v&&vcmp(x.v,VB.version)<=0&&(from?vcmp(x.v,from)>0:vcmp(x.v,VB.version)===0));
+ if(!s.length)return false;$('#newsh').textContent=all?'Änderungen':from?`Was ist neu seit ${from}`:`Was ist neu in ${VB.version}`;
+ $('#newsbody').innerHTML=s.map(x=>`<h3>${esc(x.h)}</h3>${md(x.b)}`).join('');$('#newsbox').hidden=false;return true}
+$('#newsok').onclick=()=>{$('#newsbox').hidden=true};
+$('#newsbtn').onclick=()=>showNews(null,KANAL!=='beta');
+if(KANAL==='beta'&&VB.version){const k=PFX+'narko.seen',seen=localStorage.getItem(k);if(seen!==VB.version){showNews(seen&&vcmp(seen,VB.version)<0?seen:null).finally(()=>{try{localStorage.setItem(k,VB.version)}catch(e){}})}}
+
 /* Init */
 bindAll();renderMeds();renderTable();renderDti();renderInf();renderDrugs();renderSol();fill(S.rows[S.rows.length-1]||{});head();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+renderKanal();
 try{navigator.storage?.persist?.()}catch(e){}
 }
 </script>

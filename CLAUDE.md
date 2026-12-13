@@ -13,7 +13,14 @@ Lies zuerst [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md) – dort stehen Aufbau, D
 - `dosen.js` enthält nur Wirkstoffe und Dosierungen, keine Handelsnamen; Konzentrationen nur in den Einstellungen (`C.prep`).
 - Die App dokumentiert, sie entscheidet nicht: Hinweise und Warnungen ja, Sperren nein.
 - Vor größeren Änderungen den Plan kurz erklären; kleine, klar beschriebene Wünsche direkt umsetzen.
-- Bei jeder Änderung an ausgelieferten Dateien `VERSION` in `sw.js` erhöhen, neue Dateien in `FILES` eintragen.
+- Kanäle: `main` erscheint automatisch in der **Alpha** (/alpha/), die **Beta** (Hauptadresse) zeigt nur Releases.
+  Ablauf: Änderung → CHANGELOG unter „Unveröffentlicht“ → push → Alpha testen → Release (nur auf Wunsch des Nutzers).
+- `VERSION` in `sw.js` gibt es nicht mehr (Cache-Name kommt aus `version.js`); neue Dateien in `FILES` eintragen.
+- Versionen MAJOR.MINOR.PATCH, Beta `0.x.y`, 1.0.0 vergibt der Nutzer. MINOR: Funktionen, Speicherformat und
+  **jede Änderung an `dosen.js`**; PATCH: Fehler, Texte, Optik. Dosisänderungen im CHANGELOG unter „Dosisänderungen:“.
+- Release machen: CHANGELOG „Unveröffentlicht“ → `## X.Y.Z – JJJJ-MM-TT`, commit, push, Tag `vX.Y.Z`, Tag pushen,
+  GitHub-Release per `gh api repos/vet-tools/vetnarkose/releases -f tag_name=vX.Y.Z …` anlegen.
+- Speicherschlüssel immer über `load()`/`PFX` (Alpha hat das Präfix `alpha.`), nie direkt `localStorage`.
 - Gespeicherte Daten älterer Versionen müssen weiter laden: neue Felder mit Vorgabewert nachrüsten,
   bei Formatwechsel Speicherschlüssel hochzählen und alte Daten übernehmen.
 - Alle Werte aus Zustand/Einstellungen vor dem Einsetzen in HTML mit `esc()` behandeln.

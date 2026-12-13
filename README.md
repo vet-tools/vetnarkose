@@ -2,7 +2,10 @@
 
 Elektronisches Narkoseprotokoll für Tierarztpraxen – gedacht für ein Tablet im OP.
 
-**App öffnen:** https://vet-tools.github.io/vetnarkose/
+**App öffnen (Beta):** https://vet-tools.github.io/vetnarkose/
+
+Die Beta enthält nur freigegebene Versionen, ist aber noch eine **Testversion**: bitte mit erhöhter Vorsicht verwenden und Werte gegenprüfen.
+Unter https://vet-tools.github.io/vetnarkose/alpha/ läuft der aktuelle Entwicklungsstand – **nur zum Testen, nicht für echte Narkosen**.
 
 ## Was die App kann
 
@@ -21,6 +24,7 @@ Elektronisches Narkoseprotokoll für Tierarztpraxen – gedacht für ein Tablet 
 1. Die Adresse oben in Chrome öffnen.
 2. Chrome-Menü (⋮) → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
 3. Danach läuft die App auch ohne Internet.
+4. Neue Versionen kommen nicht von selbst: Die App zeigt „Neue Version verfügbar“, übernommen wird mit „Aktualisieren“ (nicht während einer laufenden Narkose). Die Versionsnummer steht im Kopf und im PDF.
 
 ## Wichtig
 
@@ -34,4 +38,4 @@ Ausführliche Entwicklerdokumentation: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md
 
 
 Reine Web-App ohne Build-Schritt: `index.html`, Dosistabellen in `dosen.js`, Service Worker (`sw.js`) für den Offline-Betrieb, PDF-Erzeugung mit jsPDF (in `lib/`).
-Nach Änderungen an Dateien in `sw.js` die `VERSION` erhöhen, damit installierte Apps die neue Version laden.
+Ablauf: Änderung auf `main` → in der Alpha testen → Release `vX.Y.Z` → Beta. Versionsregeln und Details in der Entwicklerdokumentation.
