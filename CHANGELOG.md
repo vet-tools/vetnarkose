@@ -2,6 +2,9 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v38
+- DTI ändern: Keine falsche Warnung „Konzentration weicht ab“ mehr, wenn die Mischung leicht vom Rechnerwert abweicht (z. B. Ketamin 0,9901 statt 1 mg/ml). Die Rechnerzeile im DTI-Feld rechnet die ml/h mit der tatsächlichen Konzentration.
+
 ## v37
 - Fehler behoben: Lief beim Update auf v36 kurz die neue App mit der alten Dosistabelle aus dem Zwischenspeicher, wurden die Einstellungen ohne Wirkstoff-Zuordnung übernommen; danach fehlten die Dosis-Regler bei den Medikamenten. Die App ordnet solche Einträge beim Start jetzt selbst neu zu.
 - Service Worker lädt alle Dateien zuerst aus dem Netz (offline weiter aus dem Cache), damit App und Dosistabelle immer zusammenpassen.

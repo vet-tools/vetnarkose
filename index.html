@@ -684,9 +684,10 @@ function dMixLine(){const run=dtiEdit!=null?S.dti.find(x=>x.id===dtiEdit):null,e
 function dtiHint(){dMixLine();dVPick();lidoDti();const w=kg(),n=$('#d-n').value.trim(),d=num($('#d-d').value);let h='';
  if(!w)h='Gewicht fehlt – Rate kann nicht berechnet werden.';
  const z=rowsFor(n,true).find(z=>z.u===$('#d-u').value)||rowsFor(n,true)[0];let warn='';
- if(z){h+=`Rechner (${tab().name}): ${rng([z.lo,z.hi],f4)} ${UL[z.u||'kg']}${w?` = ${rng(amount(z,w).ml)} ml/h bei ${fmtC(rowC(z))} mg/ml`:''}`;
+ const run=dtiEdit!=null?S.dti.find(x=>x.id===dtiEdit):null,cc=num($('#d-c').value),useC=cc>0?cc:z?rowC(z):NaN;
+ if(z){h+=`Rechner (${tab().name}): ${rng([z.lo,z.hi],f4)} ${UL[z.u||'kg']}${w?` = ${rng(amount(z,w,useC).ml)} ml/h bei ${fmtC(useC)} mg/ml`:''}`;
   if(isFinite(d)&&z.u===$('#d-u').value&&(d<z.lo*0.995||d>(z.hi??z.lo)*1.005))warn='Dosis liegt außerhalb der Spanne.';
-  const cc=num($('#d-c').value),ref=curMix?.c||rowC(z);if(Math.abs(cc-ref)/ref>0.001)warn+=(warn?' ':'')+'Konzentration weicht vom Rechner bzw. der Mischung ab.';else if(stdMix&&curMix&&curMix.txt!==stdMix.txt)h+=` · eigene Verdünnung statt Standard ${concLabel(stdMix.c)}`}
+  const ref=run?run.c:curMix?.c||rowC(z);if(Math.abs(cc-ref)/ref>0.001)warn+=(warn?' ':'')+'Konzentration weicht vom Rechner bzw. der Mischung ab.';else if(stdMix&&curMix&&curMix.txt!==stdMix.txt)h+=` · eigene Verdünnung statt Standard ${concLabel(stdMix.c)}`}
  $('#d-hint').innerHTML=esc(h)+(warn?`<span class="hint warn">${esc(warn)}</span>`:'');
  const pk=$('#d-pick'),c=num($('#d-c').value),zz=rowsFor(n,true).find(z=>z.u===$('#d-u').value);
  if(!zz||!w||!c){pk.innerHTML='';pk.dataset.key='';return}
