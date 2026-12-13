@@ -604,7 +604,8 @@ function vLabel(){const el=$('#d-vpick'),out=el.querySelector('output');if(!out|
 function dMixLine(){const run=dtiEdit!=null?S.dti.find(x=>x.id===dtiEdit):null,el=$('#d-mix'),r=num($('#d-r').value);
  if(run){el.innerHTML=run.mix?`Mischung: ${esc(run.mix)}${run.V&&r?' · reicht bei dieser Rate ca. '+dauer(run.V/r):''}`:'';return}
  if(!curMix){el.innerHTML='';return}const h=curMix.V&&r?curMix.V/r:NaN;
- el.innerHTML=`${sprChips('dspr')}<span class="hint">Mischung: ${esc(curMix.txt)}${isFinite(h)?' · reicht bei dieser Rate ca. '+dauer(h):''}</span>${h<1?'<span class="hint warn">Spritze reicht weniger als 1 Stunde.</span>':''}${curMix.small?'<span class="hint warn">Sehr kleine Wirkstoffmenge – genau abmessen.</span>':''}`}
+ let span='';if(!isFinite(h)&&curMix.V&&curMix.c){const w=kg(),z=rowsFor($('#d-n').value,true).find(z=>z.u===$('#d-u').value);if(w&&z){const f=perU()*w/curMix.c,rl=z.lo*f,rh=(z.hi??z.lo)*f;span=' · reicht je nach Dosis ca. '+(rh>rl?dauer(curMix.V/rh)+' – '+dauer(curMix.V/rl):dauer(curMix.V/rl))}}
+ el.innerHTML=`${sprChips('dspr')}<span class="hint">Mischung: ${esc(curMix.txt)}${isFinite(h)?' · reicht bei dieser Rate ca. '+dauer(h):span}</span>${h<1?'<span class="hint warn">Spritze reicht weniger als 1 Stunde.</span>':''}${curMix.small?'<span class="hint warn">Sehr kleine Wirkstoffmenge – genau abmessen.</span>':''}`}
 function dtiHint(){dMixLine();dVPick();const w=kg(),n=$('#d-n').value.trim(),d=num($('#d-d').value);let h='';
  if(!w)h='Gewicht fehlt – Rate kann nicht berechnet werden.';
  const z=rowsFor(n,true).find(z=>z.u===$('#d-u').value)||rowsFor(n,true)[0];let warn='';
