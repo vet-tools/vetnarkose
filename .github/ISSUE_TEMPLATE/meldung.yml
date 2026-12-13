@@ -6,6 +6,7 @@ body:
     attributes:
       value: |
         Danke, dass du VetNarkose testest! Jede Meldung hilft.
+        Zur Bedienung siehe die [Kurzanleitung](https://github.com/vet-tools/vetnarkose/blob/main/docs/VetNarkose-Kurzanleitung.pdf).
 
         **Bitte keine Patienten- oder Besitzernamen eintragen** – diese Meldungen sind öffentlich sichtbar.
         Screenshots und PDFs vorher entsprechend schwärzen oder zuschneiden.

@@ -3,3 +3,6 @@ contact_links:
   - name: Meldung per E-Mail (ohne GitHub-Konto)
     url: mailto:vetnarkose@xcapenet.de
     about: Wer kein GitHub-Konto hat, kann Fehler und Unstimmigkeiten auch per E-Mail melden.
+  - name: Kurzanleitung (PDF)
+    url: https://github.com/vet-tools/vetnarkose/blob/main/docs/VetNarkose-Kurzanleitung.pdf
+    about: Was die App kann und wie der Ablauf gedacht ist.

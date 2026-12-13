@@ -2,6 +2,8 @@
 
 Elektronisches Narkoseprotokoll für Tierarztpraxen – gedacht für ein Tablet im OP.
 
+**Kurzanleitung (PDF):** https://github.com/vet-tools/vetnarkose/blob/main/docs/VetNarkose-Kurzanleitung.pdf
+
 **App öffnen (Beta):** https://vet-tools.github.io/vetnarkose/
 
 Die Beta enthält nur freigegebene Versionen, ist aber noch eine **Testversion**: bitte mit erhöhter Vorsicht verwenden und Werte gegenprüfen.
