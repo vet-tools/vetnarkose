@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Meldung per E-Mail (ohne GitHub-Konto)
+    url: mailto:vetnarkose@xcapenet.de
+    about: Wer kein GitHub-Konto hat, kann Fehler und Unstimmigkeiten auch per E-Mail melden.

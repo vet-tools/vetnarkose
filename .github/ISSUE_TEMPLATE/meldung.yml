@@ -1,0 +1,90 @@
+name: Fehler oder Unstimmigkeit melden
+description: Etwas funktioniert nicht, ein Wert ist unplausibel oder etwas ist unklar.
+title: "[Meldung] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke, dass du VetNarkose testest! Jede Meldung hilft.
+
+        **Bitte keine Patienten- oder Besitzernamen eintragen** – diese Meldungen sind öffentlich sichtbar.
+        Screenshots und PDFs vorher entsprechend schwärzen oder zuschneiden.
+
+        Ohne GitHub-Konto? Meldungen gehen auch per E-Mail an vetnarkose@xcapenet.de.
+  - type: dropdown
+    id: art
+    attributes:
+      label: Art der Meldung
+      options:
+        - Fehler (etwas funktioniert nicht)
+        - Falscher oder unplausibler Wert (Dosis, Menge, Rate)
+        - Unklar oder missverständlich
+        - Verbesserungsvorschlag
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Steht oben im Kopf der App (z. B. „Beta 0.1.0“) und im PDF unten.
+      placeholder: Beta 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: bereich
+    attributes:
+      label: Bereich der App
+      options:
+        - Vorbereitung (Patient, Prämedikation, Einleitung)
+        - Verlauf (Messungen, Ereignisse, Medikamente)
+        - Infusion / Dauertropf (DTI)
+        - Rechner
+        - Abschluss & PDF
+        - Einstellungen
+        - Installation / Updates
+        - Sonstiges
+  - type: dropdown
+    id: tierart
+    attributes:
+      label: Tierart
+      options:
+        - Hund
+        - Katze
+        - Kaninchen
+        - Meerschweinchen
+        - andere
+        - spielt keine Rolle
+  - type: input
+    id: gewicht
+    attributes:
+      label: Gewicht (kg)
+      description: Wichtig bei Mengen und Raten.
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert?
+      description: Was hast du gemacht und was hat die App angezeigt? Bei Werten bitte Wirkstoff, Dosis und angezeigte Menge nennen.
+    validations:
+      required: true
+  - type: textarea
+    id: erwartet
+    attributes:
+      label: Was hättest du erwartet?
+      description: Bei Werten gern mit Quelle oder eigener Rechnung.
+  - type: textarea
+    id: anhang
+    attributes:
+      label: Screenshot oder PDF
+      description: Einfach hier hineinziehen oder einfügen (ohne Patienten-/Besitzernamen).
+  - type: input
+    id: geraet
+    attributes:
+      label: Gerät
+      description: z. B. Lenovo-Tablet mit Chrome, installierte App oder im Browser
+  - type: checkboxes
+    id: datenschutz
+    attributes:
+      label: Datenschutz
+      options:
+        - label: Die Meldung enthält keine Patienten- oder Besitzernamen.
+          required: true

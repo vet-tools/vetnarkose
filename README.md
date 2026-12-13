@@ -32,6 +32,13 @@ Unter https://vet-tools.github.io/vetnarkose/alpha/ läuft der aktuelle Entwickl
 - Die Konzentrationen in den Einstellungen („Wirkstoffe und Konzentrationen“) sind Vorschläge und müssen von jeder Praxis mit den eigenen Präparaten abgeglichen werden. Die App rechnet überall mit diesen Werten.
 - Daten und Einstellungen werden derzeit nur auf dem jeweiligen Gerät gespeichert. Das PDF ist das maßgebliche Dokument und gehört in die Patientenakte.
 
+## Fehler melden
+
+Fehler, unplausible Werte oder Unklarheiten bitte über das Meldeformular melden:
+https://github.com/vet-tools/vetnarkose/issues/new/choose (kostenloses GitHub-Konto nötig).
+Ohne GitHub-Konto: E-Mail an vetnarkose@xcapenet.de.
+Bitte keine Patienten- oder Besitzernamen in Meldungen und Screenshots.
+
 ## Entwicklung
 
 Ausführliche Entwicklerdokumentation: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md) · Änderungen: [CHANGELOG.md](CHANGELOG.md) · Rauchtest: `tests/smoke_test.py`
