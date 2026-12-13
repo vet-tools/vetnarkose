@@ -67,10 +67,12 @@ Das maßgebliche Dokument ist das PDF, das in die Patientenakte (Vetera) gelegt 
    ergänzen, auf `main` pushen. Nach ca. 1–2 Minuten ist sie in der **Alpha**.
 2. In der Alpha auf dem Tablet ausprobieren.
 3. Freigeben – entweder:
-   - Claude sagen „mach Version X.Y.Z als Release“, oder
+   - Claude sagen „mach Version X.Y.Z als Release“: Claude bereitet CHANGELOG und Commit vor; das Release
+     selbst (Tag) wird auf GitHub veröffentlicht, weil Claude keine Tags/Releases anlegen darf, oder
    - selbst: CHANGELOG-Abschnitt „Unveröffentlicht“ in `## X.Y.Z – JJJJ-MM-TT` umbenennen (neuen leeren
      „Unveröffentlicht“ darüber), committen, pushen; dann auf GitHub „Releases → Draft a new release“,
-     Tag `vX.Y.Z` auf `main`, veröffentlichen.
+     „Choose a tag“: `vX.Y.Z` eingeben („Create new tag on publish“), Ziel `main`, Titel „VetNarkose X.Y.Z“,
+     Beschreibung = CHANGELOG-Abschnitt, „Publish release“.
 4. Die Action liefert das Release als **Beta** aus. Die Tablets zeigen „Neue Version verfügbar“.
 
 Die Action bricht ab (Beta bleibt auf dem alten Stand), wenn im CHANGELOG des Releases der Abschnitt

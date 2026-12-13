@@ -18,8 +18,10 @@ Lies zuerst [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md) – dort stehen Aufbau, D
 - `VERSION` in `sw.js` gibt es nicht mehr (Cache-Name kommt aus `version.js`); neue Dateien in `FILES` eintragen.
 - Versionen MAJOR.MINOR.PATCH, Beta `0.x.y`, 1.0.0 vergibt der Nutzer. MINOR: Funktionen, Speicherformat und
   **jede Änderung an `dosen.js`**; PATCH: Fehler, Texte, Optik. Dosisänderungen im CHANGELOG unter „Dosisänderungen:“.
-- Release machen: CHANGELOG „Unveröffentlicht“ → `## X.Y.Z – JJJJ-MM-TT`, commit, push, Tag `vX.Y.Z`, Tag pushen,
-  GitHub-Release per `gh api repos/vet-tools/vetnarkose/releases -f tag_name=vX.Y.Z …` anlegen.
+- Release vorbereiten („mach Version X.Y.Z“): CHANGELOG „Unveröffentlicht“ → `## X.Y.Z – JJJJ-MM-TT`, neuen leeren
+  „Unveröffentlicht“ darüber, commit, push. Tags und GitHub-Releases kann Claude aus der Sitzung nicht anlegen
+  (vom Proxy gesperrt): Der Nutzer veröffentlicht das Release auf GitHub (Releases → Draft a new release,
+  Tag `vX.Y.Z` auf `main`). Den Text für die Release-Beschreibung aus dem CHANGELOG mitliefern.
 - Speicherschlüssel immer über `load()`/`PFX` (Alpha hat das Präfix `alpha.`), nie direkt `localStorage`.
 - Gespeicherte Daten älterer Versionen müssen weiter laden: neue Felder mit Vorgabewert nachrüsten,
   bei Formatwechsel Speicherschlüssel hochzählen und alte Daten übernehmen.
