@@ -15,13 +15,25 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
+  # Ein Release läuft auf dem Tag; GitHub Pages nimmt Auslieferungen aber nur von main an.
+  # Deshalb stößt das Release nur einen Lauf auf main an, der dann das neue Release ausliefert.
+  release:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Auslieferung auf main anstoßen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
   build:
+    if: github.event_name != 'release'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
