@@ -2,6 +2,9 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v30
+- DTI: Regler „Verdünnung“ (stärker verdünnt bis unverdünnt) in aufziehbaren Stufen der gewählten Spritze; Dosis bleibt, Rate und Laufzeit werden neu berechnet; Hinweis bei eigener Verdünnung statt Standard.
+
 ## v29
 - DTI: Laufzeit der Spritze direkt am Schieberegler, aktualisiert sich beim Verschieben.
 

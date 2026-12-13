@@ -59,7 +59,7 @@ Das App-Skript ist mit Kommentaren in Abschnitte geteilt:
 | `Events` | Ereignisknöpfe: allgemeine Ereignisse (`GEN`); bei Eingriff „Zahn-OP“ zusätzlich Quadranten Q1–Q4 (Mehrfachauswahl) und Maßnahmen (`ZAKT`), ohne OP-Beginn. Intubation-Knopf, Einstellungen für Infusionslösungen |
 | `Table` | `timeline()` (alle Einträge zeitlich sortiert), dynamische DTI-Spalten (`tcols()`, `dtiRateAt()`), `renderTable()` |
 | `Chart` | Verlaufskurve (SVG), nur auf Knopfdruck sichtbar |
-| `Verdünnungsrechner` | `mix(name, Zielkonzentration, Spritze)`: sucht eine auf der Spritzenskala ablesbare NaCl-Menge und die Wirkstoffmenge (kleine Spritze: 0,01/0,1/0,2 ml), Abweichung höchstens 1 %, bevorzugt runde Mengen und größeres Volumen; Ausgangspräparate in `window.MISCH` (`dosen.js`); `dauer()` für die Laufzeit |
+| `Verdünnungsrechner` | `mix(name, Zielkonzentration, Spritze)`: sucht eine auf der Spritzenskala ablesbare NaCl-Menge und die Wirkstoffmenge (kleine Spritze: 0,01/0,1/0,2 ml), Abweichung höchstens 1 %, bevorzugt runde Mengen und größeres Volumen; Ausgangspräparate in `window.MISCH` (`dosen.js`); `dauer()` für die Laufzeit. `mixOptions()` liefert die aufziehbaren Stufen für den Regler „Verdünnung“ im DTI-Feld (Wirkstoff in Skalenschritten, sehr kleine Mengen in 0,1-ml-Schritten zu voller Spritze; ab ¼ der Standardkonzentration bis unverdünnt) |
 | `Rechner` | `renderRec()` inkl. Mischzeile je Dauertropf, „Übernehmen“ in Medikamentenformular bzw. DTI |
 | `Dauertropfe` | DTI hinzufügen/ändern/stoppen, `openDti()`, `renderDti()` |
 | `Infusion` | Grundinfusion: Start, Ratenänderung, Stopp, `renderInf()` |

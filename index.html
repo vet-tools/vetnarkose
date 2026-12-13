@@ -238,7 +238,7 @@ main{max-width:1240px;margin:auto;padding:16px}
           <div><label>Uhrzeit (leer = jetzt)</label><input id="d-t" type="time"></div>
         <button class="pri" id="d-ok">Starten</button>
       </div>
-        <div class="calc" id="d-hint"></div><div class="calc" id="d-mix"></div><div class="pick" id="d-pick"></div>
+        <div class="calc" id="d-hint"></div><div class="calc" id="d-mix"></div><div class="pick" id="d-vpick"></div><div class="pick" id="d-pick"></div>
         <div class="edact" style="margin:0 0 12px"><button id="d-x">Abbrechen</button><button id="d-del" hidden>DTI löschen</button></div>
       </div>
       <div id="dtirun"></div>
@@ -550,6 +550,11 @@ function mix(n,c,size){const M=(window.MISCH||{})[n],V=size||C.spr||50;
    const k=[ok?0:1,decs(d),ok?0:dev,-(s+d)];if(!b||lt(k,b.k))b={k,s,d,ca,dev}}}
  if(!b)return null;
  return {txt:`${fmt(b.s,2)} ml NaCl 0,9 % + ${fmt(b.d,2)} ml ${P} (= ${fmt(b.s+b.d,2)} ml)`,c:b.ca,V:b.s+b.d,dev:b.dev,small:b.d<0.2}}
+function mixOptions(n,V){const M=(window.MISCH||{})[n];if(!M||M.fertig||!M.S)return [];const S=M.S,g=num(C.skala?.[V])||1,o=[];
+ for(let d=0.1;d<g-1e-9&&d<=V*0.05+1e-9;d=+(d+0.1).toFixed(2))o.push({s:V,d});
+ for(let d=g;d<=V+1e-9;d=+(d+g).toFixed(2))o.push({s:+(V-d).toFixed(2),d});
+ return o.map(x=>({c:x.d*S/(x.s+x.d),V:x.s+x.d,txt:x.s>0?`${fmt(x.s,2)} ml NaCl 0,9 % + ${fmt(x.d,2)} ml ${M.p} (= ${fmt(x.s+x.d,2)} ml)`:`unverdünnt (${M.p})`,small:x.d<0.2})).sort((a,b)=>a.c-b.c)}
+const concLabel=c=>c<0.1?`${fmt(c,4)} mg/ml (${fmt(c*1000,1)} µg/ml)`:`${fmt(c,3)} mg/ml`;
 const dauer=h=>{if(!isFinite(h)||h<=0)return'';const m=Math.round(h*60);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
 function mixInfo(m,c){if(!m)return'';const tx=[m.txt];if(m.c&&c&&Math.abs(m.c-c)/c>0.001)tx.push(`ergibt ${fmt(m.c,4)} mg/ml (${m.c>c?'+':''}${fmt((m.c/c-1)*100,1)} %)`);return tx.join(' · ')}
 const sprChips=id=>`<span class="spr" id="${id}">Spritze ${SPR.map(v=>`<button class="x" data-spr="${v}" aria-pressed="${(C.spr||50)===v}">${v} ml</button>`).join('')}</span>`;
@@ -580,21 +585,32 @@ const dShow=o=>{$('#dtibox').hidden=!o;$('#dtibtn').setAttribute('aria-expanded'
 function openDti(id,z){dtiEdit=id;const d=id!=null?S.dti.find(x=>x.id===id):null,c=d?dtiCur(d):null;
  const t=tab(),names=[...new Set((t?[t]:Object.values(window.DOSEN||{})).flatMap(tt=>tt.zeilen.filter(isDti).map(z=>z.w)))];
  $('#dl-dti').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
- curMix=!d&&z?mix(z.w,z.c):null;$('#d-n').value=d?d.n:z?z.w:'';$('#d-c').value=d?fmt(d.c,5):z?fmt(curMix?.c||z.c,5):'';$('#d-u').value=d?d.u:z?z.u:'min';
+ curMix=stdMix=!d&&z?mix(z.w,z.c):null;$('#d-n').value=d?d.n:z?z.w:'';$('#d-c').value=d?fmt(d.c,5):z?fmt(curMix?.c||z.c,5):'';$('#d-u').value=d?d.u:z?z.u:'min';
  $('#d-d').value=c?f4(c.d):'';$('#d-r').value=c?fmt(c.r,2):'';$('#d-t').value='';
  $('#d-n').disabled=$('#d-c').disabled=$('#d-u').disabled=!!d;$('#d-ok').textContent=d?'Rate ändern':'Starten';$('#d-del').hidden=!d;
  evShow(false);dShow(true);dtiHint();$('#dtibox').scrollIntoView({behavior:'smooth',block:'center'})}
 const perU=()=>$('#d-u').value==='min'?60:1;
+let stdMix=null;
+function dVPick(){const el=$('#d-vpick'),n=$('#d-n').value.trim(),V=C.spr||50;
+ if(dtiEdit!=null||!curMix||!stdMix){el.innerHTML='';el.dataset.key='';return}
+ let o=mixOptions(n,V);if(!o.length){el.innerHTML='';el.dataset.key='';return}
+ o=o.filter(x=>x.c>=stdMix.c*0.25-1e-12);if(!o.some(x=>x.txt===stdMix.txt))o=[...o,{...stdMix}].sort((a,b)=>a.c-b.c);
+ const key=n+'|'+V;el._o=o;
+ if(el.dataset.key!==key){el.dataset.key=key;
+  el.innerHTML=`<div class="pk"><span class="pkl">Verdünnung</span><span>verdünnter</span><input type="range" min="0" max="${o.length-1}" step="1" aria-label="Verdünnung wählen"><span>unverdünnt</span><output></output></div>`;
+  el.querySelector('input').oninput=e=>{const x=el._o[+e.target.value];curMix=x;$('#d-c').value=fmt(x.c,5);dRate();vLabel()}}
+ const s=el.querySelector('input');if(document.activeElement!==s){const i=o.findIndex(x=>x.txt===curMix.txt);s.value=i<0?o.findIndex(x=>x.txt===stdMix.txt):i}vLabel()}
+function vLabel(){const el=$('#d-vpick'),out=el.querySelector('output');if(!out||!curMix)return;out.textContent=`${concLabel(curMix.c)}${stdMix&&curMix.txt===stdMix.txt?' · Standard':''}`}
 function dMixLine(){const run=dtiEdit!=null?S.dti.find(x=>x.id===dtiEdit):null,el=$('#d-mix'),r=num($('#d-r').value);
  if(run){el.innerHTML=run.mix?`Mischung: ${esc(run.mix)}${run.V&&r?' · reicht bei dieser Rate ca. '+dauer(run.V/r):''}`:'';return}
  if(!curMix){el.innerHTML='';return}const h=curMix.V&&r?curMix.V/r:NaN;
  el.innerHTML=`${sprChips('dspr')}<span class="hint">Mischung: ${esc(curMix.txt)}${isFinite(h)?' · reicht bei dieser Rate ca. '+dauer(h):''}</span>${h<1?'<span class="hint warn">Spritze reicht weniger als 1 Stunde.</span>':''}${curMix.small?'<span class="hint warn">Sehr kleine Wirkstoffmenge – genau abmessen.</span>':''}`}
-function dtiHint(){dMixLine();const w=kg(),n=$('#d-n').value.trim(),d=num($('#d-d').value);let h='';
+function dtiHint(){dMixLine();dVPick();const w=kg(),n=$('#d-n').value.trim(),d=num($('#d-d').value);let h='';
  if(!w)h='Gewicht fehlt – Rate kann nicht berechnet werden.';
  const z=rowsFor(n,true).find(z=>z.u===$('#d-u').value)||rowsFor(n,true)[0];let warn='';
  if(z){h+=`Rechner (${tab().name}): ${rng([z.lo,z.hi],f4)} ${UL[z.u||'kg']}${w?` = ${rng(amount(z,w).ml)} ml/h bei ${fmt(z.c,4)} mg/ml`:''}`;
   if(isFinite(d)&&z.u===$('#d-u').value&&(d<z.lo*0.995||d>(z.hi??z.lo)*1.005))warn='Dosis liegt außerhalb der Spanne.';
-  const cc=num($('#d-c').value),ref=curMix?.c||z.c;if(Math.abs(cc-ref)/ref>0.001)warn+=(warn?' ':'')+'Konzentration weicht vom Rechner bzw. der Mischung ab.'}
+  const cc=num($('#d-c').value),ref=curMix?.c||z.c;if(Math.abs(cc-ref)/ref>0.001)warn+=(warn?' ':'')+'Konzentration weicht vom Rechner bzw. der Mischung ab.';else if(stdMix&&curMix&&curMix.txt!==stdMix.txt)h+=` · eigene Verdünnung statt Standard ${concLabel(stdMix.c)}`}
  $('#d-hint').innerHTML=esc(h)+(warn?`<span class="hint warn">${esc(warn)}</span>`:'');
  const pk=$('#d-pick'),c=num($('#d-c').value),zz=rowsFor(n,true).find(z=>z.u===$('#d-u').value);
  if(!zz||!w||!c){pk.innerHTML='';pk.dataset.key='';return}
@@ -602,7 +618,7 @@ function dtiHint(){dMixLine();const w=kg(),n=$('#d-n').value.trim(),d=num($('#d-
  setupPick(pk,[n,zz.u,w,c,VV].join('|'),{lo:zz.lo,hi:zz.hi,cur:d,label:v=>{const r=v*w*perU()/c;return `${f4(v)} ${UL[zz.u]} = ${fmt(r,2)} ml/h${VV&&r>0?' · reicht ca. '+dauer(VV/r):''}`},apply:v=>{$('#d-d').value=f4(v);dRate()}})}
 function dRate(){const w=kg(),c=num($('#d-c').value),d=num($('#d-d').value);if(w&&c&&isFinite(d))$('#d-r').value=fmt(d*w*perU()/c,2);dtiHint()}
 let curMix=null;
-$('#d-n').oninput=()=>{const z=rowsFor($('#d-n').value,true)[0];curMix=null;if(z){curMix=mix(z.w,z.c);$('#d-c').value=fmt(curMix?.c||z.c,5);$('#d-u').value=z.u}dRate()};
+$('#d-n').oninput=()=>{const z=rowsFor($('#d-n').value,true)[0];curMix=null;stdMix=null;if(z){curMix=stdMix=mix(z.w,z.c);$('#d-c').value=fmt(curMix?.c||z.c,5);$('#d-u').value=z.u}dRate()};
 $('#d-c').oninput=dRate;$('#d-u').onchange=dRate;$('#d-d').oninput=dRate;
 $('#d-r').oninput=()=>{const w=kg(),c=num($('#d-c').value),r=num($('#d-r').value);if(w&&c&&isFinite(r))$('#d-d').value=f4(r*c/(w*perU()));dtiHint()};
 $('#dtibtn').onclick=()=>{if($('#dtibox').hidden)openDti(null,null);else dShow(false)};
