@@ -2,6 +2,10 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v28
+- Verdünnungsrechner für Einzeltröpfe: Mischanleitung (erst NaCl, dann Wirkstoff dazu) für 50-, 20- und 10-ml-Spritzen auf Basis der Konzentrationen im Rechner; tatsächliche Konzentration wird verwendet; Laufzeit der Spritze bei höchster bzw. eingestellter Rate; Mischung im DTI gespeichert und im PDF.
+- Einstellungen: Skalenteilung der Perfusor-Spritzen.
+
 ## v27
 - Rechner Hund: Fentanyl-DTI korrigiert auf 0,012–0,036 mg/kg/h (12–36 µg/kg/h) bei 0,01 mg/ml (Fentanyl-Tropf 10 µg/ml).
 

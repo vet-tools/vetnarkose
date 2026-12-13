@@ -139,3 +139,16 @@ window.ALLGEMEIN = {
   amv: [0.2, 0.25],           // l/min je kg
   beutel: [0.05, 0.075]       // l je kg
 };
+
+// Ausgangspräparate für die Mischung der Dauertropfe (Verdünnungsrechner).
+// S = Konzentration des Präparats in mg/ml, p = Bezeichnung; fertig = wird nicht gemischt.
+// Gemischt wird so: erst Lösungsmittel (NaCl 0,9 %) in die Spritze, dann Wirkstoff dazu.
+window.MISCH = {
+  Fentanyl:  { S: 0.05, p: 'Fentadon 50 µg/ml' },
+  Ketamin:   { S: 100,  p: 'Ketamin 10 %' },
+  Lidocain:  { S: 10,   p: 'Lidocain 10 mg/ml' },
+  Dopamin:   { S: 10,   p: 'Dopamin 10 mg/ml' },
+  Propofol:  { fertig: 'unverdünnt aus der Flasche' },
+  Dobutamin: { fertig: 'Fertiglösung 50 ml, unverdünnt aufziehen', V: 50 }
+};
+

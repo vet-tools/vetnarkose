@@ -25,5 +25,5 @@ Lies zuerst [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md) – dort stehen Aufbau, D
 - Zielgerät: Android-Tablet (Lenovo Idea Tab) in Chrome, installiert als App; Bildschirm eher knapp,
   daher Eingaben möglichst einklappbar halten und der Verlaufstabelle Platz lassen.
 - Die Praxis nutzt Vetera als Praxissoftware; das PDF ist das maßgebliche Dokument für die Akte.
-- Offene Punkte: Fentanyl-DTI Kaninchen (Werte vom Nutzer, im Rechner noch „Kontrollieren!“), Protokollliste, Export/Import der
+- Offene Punkte: Kombi-Tröpfe (MLK, FK), Verdünnungsvorschlag passend zum Gewicht, Fentanyl-DTI Kaninchen (Werte vom Nutzer, im Rechner noch „Kontrollieren!“), Protokollliste, Export/Import der
   Einstellungen, zentrale Speicherung (Microsoft 365), Aufteilen von `index.html`.

@@ -59,7 +59,8 @@ Das App-Skript ist mit Kommentaren in Abschnitte geteilt:
 | `Events` | Ereignisknöpfe: allgemeine Ereignisse (`GEN`); bei Eingriff „Zahn-OP“ zusätzlich Quadranten Q1–Q4 (Mehrfachauswahl) und Maßnahmen (`ZAKT`), ohne OP-Beginn. Intubation-Knopf, Einstellungen für Infusionslösungen |
 | `Table` | `timeline()` (alle Einträge zeitlich sortiert), dynamische DTI-Spalten (`tcols()`, `dtiRateAt()`), `renderTable()` |
 | `Chart` | Verlaufskurve (SVG), nur auf Knopfdruck sichtbar |
-| `Rechner` | `renderRec()`, „Übernehmen“ in Medikamentenformular bzw. DTI |
+| `Verdünnungsrechner` | `mix(name, Zielkonzentration, Spritze)`: sucht eine auf der Spritzenskala ablesbare NaCl-Menge und die Wirkstoffmenge (kleine Spritze: 0,01/0,1/0,2 ml), Abweichung höchstens 1 %, bevorzugt runde Mengen und größeres Volumen; Ausgangspräparate in `window.MISCH` (`dosen.js`); `dauer()` für die Laufzeit |
+| `Rechner` | `renderRec()` inkl. Mischzeile je Dauertropf, „Übernehmen“ in Medikamentenformular bzw. DTI |
 | `Dauertropfe` | DTI hinzufügen/ändern/stoppen, `openDti()`, `renderDti()` |
 | `Infusion` | Grundinfusion: Start, Ratenänderung, Stopp, `renderInf()` |
 | `Settings` | Medikamentenliste mit Konzentrationen und Phasen, Messintervall |
@@ -86,7 +87,7 @@ Ein einziges laufendes Protokoll pro Gerät, als JSON-Objekt `S`:
   rows:[ { t, hf, spo2, etco2, fico2, af, temp, map, iso, kiefer, palp, atm, warm, inf, lage, ein } ],  // Messungen
   ev:  [ { t, text } ],                                                          // Ereignisse
   infs:[ { id, n, ch:[ { t, r } ], stop } ],                                     // Grundinfusion(en), r = ml/h
-  dti: [ { id, n, c, u: 'min'|'h', ch:[ { t, d, r } ], stop } ]                  // Dauertropfe: c mg/ml, d Dosis, r ml/h
+  dti: [ { id, n, c, u: 'min'|'h', ch:[ { t, d, r } ], stop, mix, V } ]        // Dauertropfe: c mg/ml, d Dosis, r ml/h, mix Mischanleitung, V Volumen ml
 }
 ```
 
@@ -101,7 +102,9 @@ Ein einziges laufendes Protokoll pro Gerät, als JSON-Objekt `S`:
 {
   drugs:  [ { n, c, ph: { pra, ein, int } } ],   // Medikamentenliste mit Konzentration mg/ml und Phasen
   intv:   5,                                      // Messintervall in Minuten
-  sols:   [ 'Sterofundin ISO', … ]                // Infusionslösungen, die erste ist vorausgewählt
+  sols:   [ 'Sterofundin ISO', … ],               // Infusionslösungen, die erste ist vorausgewählt
+  skala:  { 50: 1, 20: 1, 10: 0.5 },              // Skalenteilung der Perfusor-Spritzen in ml
+  spr:    50                                      // gewählte Spritzengröße für die Mischanleitung
 }
 ```
 
