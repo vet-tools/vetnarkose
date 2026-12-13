@@ -1,3 +1,4 @@
+// VetNarkose · © 2026 Andreas Gebel · SPDX-License-Identifier: EUPL-1.2
 // Service Worker: hält die App offline verfügbar.
 // Jede Version legt beim Installieren ALLE Dateien in einen eigenen Cache und liefert danach nur
 // aus diesem Cache. So gehören index.html, dosen.js usw. immer zur selben Version.

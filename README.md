@@ -41,6 +41,18 @@ https://github.com/vet-tools/vetnarkose/issues/new/choose (kostenloses GitHub-Ko
 Ohne GitHub-Konto: E-Mail an vetnarkose@xcapenet.de.
 Bitte keine Patienten- oder Besitzernamen in Meldungen und Screenshots.
 
+## Lizenz
+
+© 2026 Andreas Gebel
+
+VetNarkose steht unter der **European Union Public Licence (EUPL) v. 1.2**, siehe [LICENSE](LICENSE).
+Die EUPL gilt in allen EU-Amtssprachen gleichermaßen, auch in der
+[deutschen Fassung](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12).
+Das gilt auch für die Dosistabellen in `dosen.js`. Die Software wird ohne Gewähr und ohne Haftung
+bereitgestellt, soweit gesetzlich zulässig (Art. 7 und 8 der Lizenz).
+
+Mitgelieferte Bibliotheken in `lib/`: jsPDF und jsPDF-AutoTable, jeweils MIT-Lizenz (Hinweise in den Dateien).
+
 ## Entwicklung
 
 Ausführliche Entwicklerdokumentation: [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md) · Änderungen: [CHANGELOG.md](CHANGELOG.md) · Rauchtest: `tests/smoke_test.py`

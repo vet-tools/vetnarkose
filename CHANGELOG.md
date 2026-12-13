@@ -7,6 +7,10 @@ Neue Einträge zuerst unter „Unveröffentlicht“ sammeln; beim Release wird d
 
 ## Unveröffentlicht
 
+- Lizenz: VetNarkose steht jetzt unter der EUPL-1.2 (© 2026 Andreas Gebel). Copyright- und Lizenzhinweis unter Einstellungen → „Über VetNarkose“, Datei LICENSE im Projekt.
+
+**Dosisänderungen:** keine.
+
 ## 0.1.0 – 2026-12-13
 
 Erstes Release. Ab jetzt gibt es Versionsnummern und zwei Kanäle.
