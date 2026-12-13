@@ -561,7 +561,7 @@ const sprChips=id=>`<span class="spr" id="${id}">Spritze ${SPR.map(v=>`<button c
 document.addEventListener('click',e=>{const v=e.target.dataset?.spr;if(!v)return;C.spr=+v;saveC();renderRec();if(!$('#dtibox').hidden&&dtiEdit==null){$('#d-n').oninput()}});
 
 /* Rechner */
-const GR=[['pra','Prämedikation'],['ein','Einleitung und Erhaltung'],['ana','Analgesie'],['not','Notfall'],['auf','Aufwachphase']];
+const GR=[['pra','Prämedikation'],['ein','Einleitung und Erhaltung'],['ana','Analgesie'],['not','Notfall'],['auf','Postoperativ']];
 function renderRec(){const t=tab(),w=kg(),H=$('#rhead'),B=$('#rbody');
  if(!t){H.innerHTML=`<h2>Rechner</h2><p class="proto" style="margin:8px 0 0">Für „${esc(S.p.tierart||'keine Tierart')}“ gibt es noch keine Dosistabelle. In der Vorbereitung Hund, Katze, Kaninchen oder Meerschweinchen wählen.</p>`;B.innerHTML='';return}
  if(!w){H.innerHTML=`<h2>Rechner · ${esc(t.name)}</h2><p class="proto" style="margin:8px 0 0">Bitte in der Vorbereitung das Gewicht eintragen.</p>`;B.innerHTML='';return}

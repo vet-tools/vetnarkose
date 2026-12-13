@@ -125,7 +125,7 @@ Die Felder sind am Anfang der Datei erklärt. Wichtig:
 - `u` bestimmt die Rechnung: `kg` (Standard) = mg/kg → ml; `m2` = mg/m² Körperoberfläche
   (Hund: `10,1 · Gewicht_g^(2/3) / 10000`); `min`/`h` = Dauertropf → ml/h; `max` = Höchstdosis.
 - `g` bestimmt die Gruppe im Rechner und welche Route in welcher Phase vorausgewählt wird
-  (`pra` → Prämedikation, `ein` → Einleitung, `ana`/`not`/`auf` → während der Narkose).
+  (`pra` → Prämedikation, `ein` → Einleitung, `ana`/`not`/`auf` (postoperativ) → während der Narkose).
 - Zeilen werden über Wirkstoff (`w`) oder Präparat (`p`) gefunden, nicht über die Medikamentenliste.
 - Tierarten ohne Tabelle (z. B. Chinchilla) bekommen keinen Rechner, die App funktioniert sonst normal.
 - Atipamezol hat eine Sonderregel im Code (`atipCalc`): Volumen = gegebenes Medetomidin-Volumen,

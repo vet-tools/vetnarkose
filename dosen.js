@@ -7,7 +7,7 @@
 //   lo  von, hi  bis (hi leer = nur ein Wert)
 //   u   Einheit der Dosis: 'kg' = mg/kg, 'm2' = mg/m² Körperoberfläche,
 //       'min' = mg/kg/min (Dauertropf), 'h' = mg/kg/h (Dauertropf), 'max' = Höchstdosis mg/kg
-//   g   Gruppe: pra, ein, ana, not, auf (Aufwachphase)
+//   g   Gruppe: pra, ein, ana, not, auf (postoperativ)
 //   n   Hinweis (optional)
 
 window.DOSEN = {
@@ -28,11 +28,11 @@ window.DOSEN = {
       { g:'pra', w:'Midazolam',   p:'Dormicum',     r:'i.m.',  c:5,     lo:0.2,   hi:0.5 },
       { g:'pra', w:'Ketamin',                       r:'i.m.',  c:100,   lo:1,     hi:2 },
 
-      { g:'ein', w:'Propofol',    p:'Narcofol',     r:'i.v.',  c:10,    lo:2,     hi:4,    n:'nach Wirkung (30 Sekunden)' },
+      { g:'ein', w:'Propofol',    p:'Narcofol',     r:'i.v.',  c:10,    lo:2,     hi:4 },
       { g:'ein', w:'Alfaxalon',   p:'Alfaxan',      r:'i.v.',  c:10,    lo:1,     hi:2 },
       { g:'ein', w:'Propofol',    p:'Narcofol',     r:'DTI',   c:10,    lo:0.1,   hi:0.5,  u:'min' },
 
-      { g:'ana', w:'Methadon',    p:'Comfortan',    r:'i.v.',  c:10,    lo:0.1,   hi:0.5,  n:'wenn es doch schmerzhaft wird und Butorgesic gegeben wurde; nach Wirkung (1 min)' },
+      { g:'ana', w:'Methadon',    p:'Comfortan',    r:'i.v.',  c:10,    lo:0.1,   hi:0.5 },
       { g:'ana', w:'Fentanyl',    p:'Fentadon',     r:'i.v.',  c:0.05,  lo:0.001, hi:0.01 },
       { g:'ana', w:'Fentanyl',                      r:'DTI',   c:0.01,  lo:0.012, hi:0.036, u:'h' },   // 12–36 µg/kg/h, Tropf 10 µg/ml
       { g:'ana', w:'Ketamin',                       r:'i.v.',  c:100,   lo:1,     hi:8 },
@@ -48,7 +48,7 @@ window.DOSEN = {
       { g:'not', w:'Naloxon',                       r:'i.v.',  c:0.4,   lo:0.002, hi:0.02 },
       { g:'not', w:'Flumazenil',                    r:'i.v.',  c:0.1,   lo:0.01,  hi:0.08 },
 
-      { g:'auf', w:'Ketamin',                       r:'DTI',   c:1,     lo:0.002, hi:0.005, u:'min', n:'postoperativ' }
+      { g:'auf', w:'Ketamin',                       r:'DTI',   c:1,     lo:0.002, hi:0.005, u:'min' }
     ]
   },
 
@@ -68,12 +68,12 @@ window.DOSEN = {
       { g:'pra', w:'Ketamin',                       r:'i.m.',  c:100,   lo:2,     hi:4 },
       { g:'pra', w:'Alfaxalon',   p:'Alfaxan',      r:'i.m.',  c:10,    lo:1 },
 
-      { g:'ein', w:'Propofol',    p:'Narcofol',     r:'i.v.',  c:10,    lo:2,     hi:4,    n:'nach Wirkung (30 Sekunden)' },
+      { g:'ein', w:'Propofol',    p:'Narcofol',     r:'i.v.',  c:10,    lo:2,     hi:4 },
       { g:'ein', w:'Alfaxalon',   p:'Alfaxan',      r:'i.v.',  c:10,    lo:1,     hi:2 },
       { g:'ein', w:'Propofol',    p:'Narcofol',     r:'DTI',   c:10,    lo:0.1,   hi:0.5,  u:'min' },
       { g:'ein', w:'Alfaxalon',   p:'Alfaxan',      r:'DTI',   c:10,    lo:6,     hi:8,    u:'h' },
 
-      { g:'ana', w:'Methadon',    p:'Comfortan',    r:'i.v.',  c:10,    lo:0.1,   hi:0.4,  n:'wenn es doch schmerzhaft wird und Butorgesic gegeben wurde; nach Wirkung (1 min)' },
+      { g:'ana', w:'Methadon',    p:'Comfortan',    r:'i.v.',  c:10,    lo:0.1,   hi:0.4 },
       { g:'ana', w:'Fentanyl',    p:'Fentadon',     r:'i.v.',  c:0.05,  lo:0.001, hi:0.005 },
       { g:'ana', w:'Fentanyl',                      r:'DTI',   c:0.01,  lo:0.0001,hi:0.0004, u:'min' },
       { g:'ana', w:'Ketamin',                       r:'i.v.',  c:100,   lo:1,     hi:8 },
@@ -90,7 +90,7 @@ window.DOSEN = {
       { g:'not', w:'Dopamin',                       r:'DTI',   c:0.2,   lo:0.001, hi:0.02, u:'min' },
       { g:'not', w:'Dobutamin',                     r:'DTI',   c:5,     lo:0.001, hi:0.02, u:'min' },
 
-      { g:'auf', w:'Ketamin',                       r:'DTI',   c:1,     lo:0.002, hi:0.005, u:'min', n:'postoperativ' }
+      { g:'auf', w:'Ketamin',                       r:'DTI',   c:1,     lo:0.002, hi:0.005, u:'min' }
     ]
   },
 
@@ -106,7 +106,7 @@ window.DOSEN = {
       { g:'pra', w:'Medetomidin', p:'Cepetor',      r:'i.m.',  c:1,     lo:0.1,   hi:0.15 },
       { g:'pra', w:'Ketamin',                       r:'i.m.',  c:100,   lo:10,    hi:30 },
 
-      { g:'ein', w:'Propofol',    p:'Narcofol',     r:'i.v.',  c:10,    lo:2,     hi:15,   n:'nach Wirkung (30 Sekunden)' },
+      { g:'ein', w:'Propofol',    p:'Narcofol',     r:'i.v.',  c:10,    lo:2,     hi:15 },
       { g:'ein', w:'Alfaxalon',   p:'Alfaxan',      r:'i.v.',  c:10,    lo:1,     hi:5 }
       // Fentanyl-DTI Kaninchen: Werte im Rechner prüfen, dann eintragen
     ]

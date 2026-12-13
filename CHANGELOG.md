@@ -2,6 +2,9 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v33
+- Rechner: Hinweise bei Propofol („nach Wirkung“) und Methadon i.v. entfernt; Abschnitt „Aufwachphase“ heißt jetzt „Postoperativ“.
+
 ## v31–v32
 - DTI: Beim Auswählen eines Wirkstoffs wird die Dosis auf den Startwert des Reglers (unteres Ende der Spanne) gesetzt, sodass Rate und Laufzeit sofort berechnet sind.
 
