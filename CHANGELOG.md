@@ -2,6 +2,9 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v34
+- Rechner Hund und Katze: Lidocain-Höchstdosis als „Kumulative Höchstdosis alle Appl.-Arten“, Applikation „alle“.
+
 ## v33
 - Rechner: Hinweise bei Propofol („nach Wirkung“) und Methadon i.v. entfernt; Abschnitt „Aufwachphase“ heißt jetzt „Postoperativ“.
 

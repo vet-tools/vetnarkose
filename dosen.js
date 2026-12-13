@@ -39,7 +39,7 @@ window.DOSEN = {
       { g:'ana', w:'Ketamin',                       r:'DTI',   c:1,     lo:0.01,  hi:0.03, u:'min', n:'intraoperativ' },
       { g:'ana', w:'Lidocain',                      r:'i.v.',  c:10,    lo:1,     hi:2 },
       { g:'ana', w:'Lidocain',                      r:'DTI',   c:1,     lo:0.01,  hi:0.08, u:'min' },
-      { g:'ana', w:'Lidocain',                      r:'s.c.',  c:10,    lo:8,     u:'max', n:'Höchstdosis' },
+      { g:'ana', w:'Lidocain',                      r:'alle',  c:10,    lo:8,     u:'max', n:'Kumulative Höchstdosis alle Appl.-Arten' },
 
       { g:'not', w:'Atropin',                       r:'i.v.',  c:0.5,   lo:0.01,  hi:0.04, n:'30 s bis Wirkungseintritt, wirkt ca. 30 min' },
       { g:'not', w:'Adrenalin',                     r:'i.v.',  c:1,     lo:0.01,           n:'bei Asystolie alle 3–5 Minuten wiederholen' },
@@ -80,7 +80,7 @@ window.DOSEN = {
       { g:'ana', w:'Ketamin',                       r:'DTI',   c:1,     lo:0.01,  hi:0.03, u:'min', n:'intraoperativ' },
       { g:'ana', w:'Lidocain',                      r:'i.v.',  c:10,    lo:0.5,   hi:1 },
       { g:'ana', w:'Lidocain',                      r:'DTI',   c:1,     lo:0.01,  hi:0.06, u:'min' },
-      { g:'ana', w:'Lidocain',                      r:'i.v.',  c:10,    lo:6,     u:'max', n:'Höchstdosis' },
+      { g:'ana', w:'Lidocain',                      r:'alle',  c:10,    lo:6,     u:'max', n:'Kumulative Höchstdosis alle Appl.-Arten' },
 
       { g:'not', w:'Atropin',                       r:'i.v.',  c:0.5,   lo:0.01,  hi:0.04, n:'bei Sinusbradykardie' },
       { g:'not', w:'Adrenalin',                     r:'i.v.',  c:1,     lo:0.01,           n:'bei Asystolie alle 3–5 Minuten wiederholen' },
