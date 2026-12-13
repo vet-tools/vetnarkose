@@ -2,6 +2,10 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v35
+- Lokalanästhesie bei allen Eingriffen (Zahn-OP mit Quadranten): Menge Lidocain 1 % optional erfassen, wird als Gabe mit Appl. „LA“ gespeichert.
+- Zähler für die kumulative Lidocain-Höchstdosis (LA, i.v., DTI zusammen): Anzeige im Verlauf, beim Eintragen, im DTI-Feld (Zeit bis zur Höchstdosis), im Rechner und im PDF; Hinweis ab 80 % und bei Erreichen.
+
 ## v34
 - Rechner Hund und Katze: Lidocain-Höchstdosis als „Kumulative Höchstdosis alle Appl.-Arten“, Applikation „alle“.
 

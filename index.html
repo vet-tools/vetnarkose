@@ -37,6 +37,9 @@ header{background:var(--acc);color:#fff;position:sticky;top:0;z-index:5}
 .chip{background:rgba(255,255,255,.16);border-radius:8px;padding:4px 10px;font-variant-numeric:tabular-nums;font-size:14px}
 .chip b{font-size:17px}
 .chip.due{background:var(--warn)}
+.lab{background:var(--zone);border-radius:8px;padding:10px 12px;margin:8px 0}.lag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:8px;align-items:end;margin-top:6px}
+@media(max-width:700px){.lag{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lido{font-size:14px;margin:0 0 10px;padding:6px 10px;border-radius:8px;background:var(--zone)}.lido:empty{display:none}.lido.w80{background:#fef3c7;color:#92400e}.lido.w100{background:#fee2e2;color:#991b1b;font-weight:700}
 .spr{display:inline-flex;gap:6px;align-items:center;color:var(--mut);font-size:14px;flex-wrap:wrap}.spr button{min-height:36px}.spr button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .rt tr.mx td{border-top:0;padding-top:0;color:var(--mut);font-size:13px}.rt tr.hasmx td{border-bottom:0}
 .chip.stop{opacity:.6}.chip.stop b::after{content:' ■';font-size:11px}
@@ -243,11 +246,16 @@ main{max-width:1240px;margin:auto;padding:16px}
       </div>
       <div id="dtirun"></div>
   </div>
-  <div class="card" id="medcard"><div class="th"><div class="tl"><h2>Medikamente während der Narkose <span id="medcnt" class="pkl"></span></h2><button class="x ico" id="medfold" aria-expanded="true" aria-label="Liste einklappen" title="Liste einklappen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div><button class="pri" id="intbtn" aria-expanded="false">+ Medikament</button></div><div id="m-int" class="closed"></div></div>
+  <div class="card" id="medcard"><div class="lido" id="lidobar"></div><div class="th"><div class="tl"><h2>Medikamente während der Narkose <span id="medcnt" class="pkl"></span></h2><button class="x ico" id="medfold" aria-expanded="true" aria-label="Liste einklappen" title="Liste einklappen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div><button class="pri" id="intbtn" aria-expanded="false">+ Medikament</button></div><div id="m-int" class="closed"></div></div>
   <div class="card">
     <div class="th"><div class="tl"><h2>Messungen</h2><button class="x ico" id="bigbtn" aria-pressed="false" aria-label="Tabelle vergrößern" title="Tabelle vergrößern"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div><div class="edact" style="margin:0"><button class="pri" id="mbtn2" aria-expanded="false">+ Messung</button><button class="pri" id="evbtn" aria-expanded="false">+ Ereignis</button><button id="chartbtn" aria-expanded="false">Kurve anzeigen</button></div></div>
     <div id="evbox" hidden>
       <div class="ev" id="evb"></div>
+      <div id="labox" hidden class="lab">
+        <b id="latitle">Lokalanästhesie</b>
+        <div class="lag"><div><label>Lidocain 1 % (ml)</label><input id="la-ml" inputmode="decimal" placeholder="Menge optional"></div><div><label>Uhrzeit (leer = jetzt)</label><input id="la-t" type="time"></div><button class="pri" id="la-ok">Eintragen</button><button id="la-x">Abbrechen</button></div>
+        <div class="calc" id="la-hint"></div>
+      </div>
       <div class="edact" style="margin:8px 0 12px"><input id="evtxt" placeholder="Freitext, z. B. Blutung" style="flex:1"><button id="evadd">Eintragen</button></div>
     </div>
     <div id="chartbox" hidden><svg id="chart" role="img" aria-label="Verlaufskurve"></svg></div>
@@ -349,6 +357,18 @@ const bytime=(a,b)=>(a.t??9e15)-(b.t??9e15);
 const fmt=(v,d=2)=>isFinite(v)?(+v).toLocaleString('de-DE',{useGrouping:false,maximumFractionDigits:d}):'';
 const fmtS=v=>!isFinite(v)?'':fmt(v,Math.abs(v)<0.1?3:Math.abs(v)<100?2:1);
 
+/* Lidocain: kumulative Höchstdosis (alle Applikationsarten inkl. LA und DTI) */
+const LIDO_LA=10; // Lidocain 1 % = 10 mg/ml
+const isLido=n=>/^lidocain/i.test((n||'').trim());
+function lidoGiven(at,excl){const T=at||Date.now();let mg=S.meds.filter((m,i)=>i!==excl&&isLido(m.n)&&m.t&&m.t<=T&&isFinite(m.mg)).reduce((a,m)=>a+m.mg,0);
+ S.dti.filter(d=>isLido(d.n)).forEach(d=>{const end=Math.min(T,d.stop??Infinity);d.ch.forEach((c,i)=>{const a=c.t,b=Math.min(end,d.ch[i+1]?.t??Infinity);if(b>a)mg+=c.r*d.c*(b-a)/3600000})});return mg}
+function lidoMax(){const z=rowsFor('Lidocain',false).find(z=>z.u==='max'),w=kg();return z&&w?z.lo*w:null}
+const lidoPct=add=>{const L=lidoMax();return L?(lidoGiven(null,editMed)+add)/L:null};
+const lidoCls=add=>{const p=lidoPct(add);return p==null?'':p>=1?'warn lidocrit':p>=0.8?'warn':''};
+function lidoText(add){const L=lidoMax();if(!L)return'';const g=lidoGiven(null,editMed),t=g+add;return `Lidocain gesamt${add?' mit dieser Gabe':''}: ${fmt(t,1)} von ${fmt(L,1)} mg (${fmt(t/L*100,0)} % der kumulativen Höchstdosis)`+(t>=L?' – Höchstdosis erreicht!':t>=0.8*L?' – über 80 %':'')}
+function renderLido(){const el=$('#lidobar');if(!el)return;const L=lidoMax(),g=lidoGiven();if(!L||g<=0){el.textContent='';el.className='lido';return}
+ el.textContent=`Lidocain gesamt: ${fmt(g,1)} von ${fmt(L,1)} mg (${fmt(g/L*100,0)} %) – LA, i.v. und DTI zusammen`;el.className='lido'+(g>=L?' w100':g>=0.8*L?' w80':'')}
+
 /* Dosis übernehmen: Knopf (fester Wert) oder Schieberegler (Spanne) */
 const niceStep=x=>{if(!(x>0))return 'any';const p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p};
 function setupPick(el,key,o){
@@ -374,7 +394,8 @@ const rowsFor=(name,dti)=>{const t=tab();if(!t||!name)return[];const n=name.trim
 function medHint(name,route,mg){const t=tab(),w=kg(),rows=rowsFor(name,false);if(!rows.length)return null;
  const txt='Rechner ('+t.name+'): '+rows.map(z=>`${z.r} ${rng([z.lo,z.hi],f4)} ${UL[z.u||'kg']}${z.u==='max'?' max.':''}${w?' = '+rng(amount(z,w).ml)+' ml':''}`).join(' · ');
  let warn='';if(w&&isFinite(mg)){const z=rows.find(z=>z.r===route&&z.u!=='max');if(z){const a=amount(z,w).mg,lo=a[0],hi=a[1]??a[0];if(mg<lo*0.995||mg>hi*1.005)warn=z.hi!=null?`Dosis liegt außerhalb der Spanne (${z.r})`:`Dosis weicht vom Rechnerwert ab (${z.r})`}
-  const mx=rows.find(z=>z.u==='max');if(mx&&mg>mx.lo*w*1.005)warn='Höchstdosis überschritten'}
+  const mx=rows.find(z=>z.u==='max');if(mx&&isLido(name)){const p=lidoPct(mg);if(p>=1)warn='Kumulative Höchstdosis überschritten (alle Appl.-Arten)';}else if(mx&&mg>mx.lo*w*1.005)warn='Höchstdosis überschritten'}
+ if(isLido(name)&&lidoMax())return {txt:txt+' · '+lidoText(isFinite(mg)?mg:0),warn};
  return {txt,warn}}
 
 /* Tabs */
@@ -396,7 +417,7 @@ document.addEventListener('input',e=>{const b=e.target.dataset?.b;if(!b)return;c
 const start=()=>{const ein=S.meds.filter(m=>m.ph==='ein'&&m.t).map(m=>m.t);if(ein.length)return Math.min(...ein);const e=S.ev.find(x=>x.text==='Narkosebeginn');return e?e.t:null};
 function head(){const p=S.p;$('#pat').textContent=[p.name,p.tierart,p.gewicht&&p.gewicht+' kg',p.eingriff].filter(Boolean).join(' · ')||'Kein Patient';tick()}
 function endT(){const e=S.ev.filter(x=>x.text==='Sichere Brust-Bauchlage').map(x=>x.t);if(e.length)return Math.min(...e);return S.a.bbl?fromHM(S.a.bbl,start()||S.rows[0]?.t||Date.now()):null}
-function tick(){const s=start(),en=endT(),now=en?Math.min(Date.now(),en):Date.now();$$('.clock .chip').forEach(c=>c.classList.toggle('stop',!!en));const m=x=>{const t=Math.floor(x/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function tick(){renderLido();const s=start(),en=endT(),now=en?Math.min(Date.now(),en):Date.now();$$('.clock .chip').forEach(c=>c.classList.toggle('stop',!!en));const m=x=>{const t=Math.floor(x/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
  $('#dur').textContent=s?m(now-s).replace(/:\d\d$/,'')+' min':'–';
  const last=S.rows.length?Math.max(...S.rows.map(r=>r.t)):null;$('#since').textContent=last?m(now-last):'–';
  $('#duechip').classList.toggle('due',!!last&&!en&&!S.a.ende&&now-last>=(num(C.intv)||5)*60000)}
@@ -406,13 +427,13 @@ setInterval(tick,1000);
 const PH={pra:'Prämedikation',ein:'Einleitung',int:'intraoperativ'};
 let editMed=-1,giveMed=false;
 const rangeTxt=(m)=>{const w=kg(),z=rowsFor(m.n,false).find(z=>z.r===m.r&&z.u!=='max');return z?`Rechner: ${rng([z.lo,z.hi],f4)} ${UL[z.u||'kg']}${w?' = '+rng(amount(z,w).ml)+' ml':''}`:'Dosis noch offen'};
-function medForm(ph){const e=editMed>=0&&S.meds[editMed]?.ph===ph?S.meds[editMed]:null;const v=x=>e?esc(x):'';return `<ul class="medlist">${S.meds.map((m,i)=>m.ph!==ph?'':`<li${i===editMed?' class="editing"':''}><span>${m.t?hm(m.t):`<button class="pri x" data-now="${i}">jetzt</button>`}</span><b>${esc(m.n)}</b><span>${isFinite(m.mg)||isFinite(m.ml)?esc([fmt(m.mgkg,3)&&fmt(m.mgkg,3)+' mg/kg',fmt(m.mg)&&fmt(m.mg)+' mg',fmt(m.ml)&&fmt(m.ml)+' ml',m.r].filter(Boolean).join(' · ')):`<i style="color:var(--mut)">${esc(m.r+' · '+rangeTxt(m))}</i>`}</span><button class="x" data-em="${i}">Ändern</button><button class="x" data-dm="${i}" aria-label="Löschen">✕</button></li>`).join('')}${ph==='int'&&!S.meds.some(m=>m.ph==='int')?'<li class="empty">Noch keine Medikamente während der Narkose.</li>':''}</ul>
+function medForm(ph){const e=editMed>=0&&S.meds[editMed]?.ph===ph?S.meds[editMed]:null;const v=x=>e?esc(x):'';return `<ul class="medlist">${S.meds.map((m,i)=>m.ph!==ph?'':`<li${i===editMed?' class="editing"':''}><span>${m.t?hm(m.t):`<button class="pri x" data-now="${i}">jetzt</button>`}</span><b>${esc(m.n)}</b><span>${isFinite(m.mg)||isFinite(m.ml)?esc([fmt(m.mgkg,3)&&fmt(m.mgkg,3)+' mg/kg',fmt(m.mg)&&fmt(m.mg)+' mg',fmt(m.ml)&&fmt(m.ml)+' ml',m.r+(m.la?' '+m.la:'')].filter(Boolean).join(' · ')):`<i style="color:var(--mut)">${esc(m.r+' · '+rangeTxt(m))}</i>`}</span><button class="x" data-em="${i}">Ändern</button><button class="x" data-dm="${i}" aria-label="Löschen">✕</button></li>`).join('')}${ph==='int'&&!S.meds.some(m=>m.ph==='int')?'<li class="empty">Noch keine Medikamente während der Narkose.</li>':''}</ul>
  <div class="medrow" data-ph="${ph}">
   <div><label>Medikament (Auswahl oder Freitext)</label><input class="m-n" list="dl-${ph}" autocomplete="off" value="${v(e?.n)}"><datalist id="dl-${ph}">${C.drugs.filter(d=>d.ph?.[ph]&&d.n).map(d=>`<option value="${esc(d.n)}">`).join('')}</datalist></div>
   <div><label>mg/kg</label><input class="m-k" inputmode="decimal" value="${v(fmt(e?.mgkg,3))}"></div>
   <div><label>mg</label><input class="m-mg" inputmode="decimal" value="${v(fmt(e?.mg,3))}"></div>
   <div><label>ml</label><input class="m-ml" inputmode="decimal" value="${v(fmt(e?.ml,3))}"></div>
-  <div><label>Route</label><select class="m-r">${['i.v.','i.m.','s.c.','p.o.','andere'].map(r=>`<option${e?.r===r?' selected':''}>${r}</option>`).join('')}</select></div>
+  <div><label>Route</label><select class="m-r">${['i.v.','i.m.','s.c.','p.o.','LA','andere'].map(r=>`<option${e?.r===r?' selected':''}>${r}</option>`).join('')}</select></div>
   <div><label>${ph==='int'||(e&&giveMed)?'Uhrzeit (leer = jetzt)':'Gegeben um (leer = später)'}</label><input class="m-t" type="time" value="${e&&!giveMed?hm(e.t):''}"></div>
   <button class="pri m-add">${e&&giveMed?'Gegeben':e?'Speichern':ph==='int'?'Gegeben':'Eintragen'}</button>
  </div>${e?'<div class="edact">'+(giveMed?'<span style="align-self:center;font-weight:600">Wie viel wurde gespritzt? ml oder mg/kg eintragen bzw. Regler nutzen, dann „Gegeben“.</span>':'')+'<button data-mc="1">Abbrechen</button></div>':''}<div class="calc"><div class="ctext"></div><div class="pick"></div></div>`}
@@ -483,12 +504,12 @@ $('#del').onclick=()=>{S.rows.splice(editIdx,1);save();setEdit(-1);fill(S.rows[S
 
 /* Events */
 $('#tubnow').onclick=()=>{S.i.tubzeit=hm(Date.now());save();bindAll();renderTable()};
-const GEN=['OP-Beginn','OP-Ende','Iso aus','Extubation','Sichere Brust-Bauchlage'],ZAKT=['ZSE','Zahn-Ex','Naht','Lokalanästhesie'];
+const GEN=['OP-Beginn','Lokalanästhesie','OP-Ende','Iso aus','Extubation','Sichere Brust-Bauchlage'],ZAKT=['ZSE','Zahn-Ex','Naht','Lokalanästhesie'];
 const isZahn=()=>/^zahn/i.test((S.p.eingriff||'').trim());
 let qSel=new Set();
 const renderEvb=()=>{const z=isZahn(),b=e=>`<button data-ev="${esc(e)}">${esc(e)}</button>`;
  $('#evb').innerHTML=(z?`<div class="evq"><span class="pkl">Quadrant</span>${[1,2,3,4].map(q=>`<button data-q="${q}" aria-pressed="${qSel.has(q)}">Q${q}</button>`).join('')}</div><div class="evq"><span class="pkl">Maßnahme</span>${ZAKT.map(a=>`<button class="pri" data-za="${esc(a)}">${esc(a)}</button>`).join('')}</div>`:'')
-  +`<div class="ev">${GEN.filter(e=>!(z&&e==='OP-Beginn')).map(b).join('')}</div>`};renderEvb();
+  +`<div class="ev">${GEN.filter(e=>!(z&&(e==='OP-Beginn'||e==='Lokalanästhesie'))).map(b).join('')}</div>`};renderEvb();
 function renderSol(){$('#solcfg').innerHTML=C.sols.map((e,i)=>`<div class="drug" style="grid-template-columns:minmax(0,1fr) auto auto"><input data-si="${i}" value="${esc(e)}" aria-label="Infusionslösung"><button class="x" data-su="${i}" aria-label="nach oben" ${i?'':'disabled'}>↑</button><button class="x" data-sd="${i}" aria-label="Entfernen">✕</button></div>`).join('');renderSolDl()}
 const renderSolDl=()=>{$('#dl-inf').innerHTML=C.sols.filter(Boolean).map(x=>`<option value="${esc(x)}">`).join('');if(!infCur()&&!$('#i-n').value)$('#i-n').value=C.sols.find(Boolean)||''};
 $('#solcfg').oninput=e=>{const i=e.target.dataset.si;if(i!=null){C.sols[+i]=e.target.value;saveC();renderSolDl()}};
@@ -497,17 +518,28 @@ $('#soladd').onclick=()=>{C.sols.push('');saveC();renderSol();[...$$('#solcfg in
 const addEv=text=>{const t=Date.now();S.ev.push({t,text});
  if(text==='Iso aus'&&!S.a.ende)S.a.ende=hm(t);if(text==='Extubation'&&!S.a.extub)S.a.extub=hm(t);if(text==='Sichere Brust-Bauchlage'&&!S.a.bbl)S.a.bbl=hm(t);if(text==='Intubation'&&!S.i.tubzeit)S.i.tubzeit=hm(t);
  save();bindAll();renderTable();tick()};
-const evShow=o=>{if(o)dShow(false);$('#evbox').hidden=!o;$('#evbtn').setAttribute('aria-expanded',o);$('#evbtn').textContent=o?'Schließen':'+ Ereignis'};
+const evShow=o=>{if(o)dShow(false);if(!o)$('#labox').hidden=true;$('#evbox').hidden=!o;$('#evbtn').setAttribute('aria-expanded',o);$('#evbtn').textContent=o?'Schließen':'+ Ereignis'};
 $('#evbtn').onclick=()=>evShow($('#evbox').hidden);
 $('#evb').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.q){const q=+b.dataset.q;qSel.has(q)?qSel.delete(q):qSel.add(q);renderEvb();return}
+ if(b.dataset.za==='Lokalanästhesie'||b.dataset.ev==='Lokalanästhesie'){openLA(b.dataset.za?[...qSel].sort():[]);return}
  if(b.dataset.za){const qs=[...qSel].sort();addEv(b.dataset.za+(qs.length?' Q'+qs.join(', Q'):''));evShow(false);return}
  if(b.dataset.ev){addEv(b.dataset.ev);evShow(false)}};
+let laQ=[];
+function openLA(qs){laQ=qs;$('#latitle').textContent='Lokalanästhesie'+(qs.length?' Q'+qs.join(', Q'):'');$('#la-ml').value='';$('#la-t').value='';$('#labox').hidden=false;laHint();$('#la-ml').focus()}
+function laHint(){const ml=num($('#la-ml').value),w=kg(),L=lidoMax();let h=isFinite(ml)?`= ${fmt(ml*LIDO_LA,2)} mg${w?' ('+fmt(ml*LIDO_LA/w,2)+' mg/kg)':''}`:'Ohne Menge wird nur das Ereignis eingetragen (zählt nicht zur Höchstdosis).';
+ const p=L?lidoText(isFinite(ml)?ml*LIDO_LA:0):'';$('#la-hint').innerHTML=esc(h)+(p?`<span class="hint ${lidoCls(isFinite(ml)?ml*LIDO_LA:0)}">${esc(p)}</span>`:'')}
+$('#la-ml').oninput=laHint;
+$('#la-x').onclick=()=>{$('#labox').hidden=true};
+$('#la-ok').onclick=()=>{const ml=num($('#la-ml').value),tv=$('#la-t').value,t=tv?fromHM(tv):Date.now(),q=laQ.length?' Q'+laQ.join(', Q'):'';
+ if(isFinite(ml)&&ml>0){const w=kg(),mg=ml*LIDO_LA;S.meds.push({ph:'int',n:'Lidocain',r:'LA',ml,mg,mgkg:w?mg/w:NaN,t,la:q.trim()});S.meds.sort(bytime);save();renderMeds();renderTable();tick()}
+ else{S.ev.push({t,text:'Lokalanästhesie'+q});save();renderTable()}
+ $('#labox').hidden=true;evShow(false)};
 $('#evadd').onclick=()=>{const v=$('#evtxt').value.trim();if(v){addEv(v);$('#evtxt').value='';evShow(false)}};
 
 /* Table */
 const COLS=[['Zeit',''],['HF','hf'],['SpO2',''],['EtCO2','co'],['FiCO2',''],['AF',''],['Temp','tp'],['MAP','map'],['Kief.',''],['Palp.',''],['Atmung',''],['Iso',''],['Infus.',''],['Moeck',''],['Lage',''],['Eingriff','']];
-function timeline(){const tub=S.i.tubzeit?[{t:fromHM(S.i.tubzeit,start()||S.rows[0]?.t||Date.now()),e:{text:'Intubation'+(S.i.tubus?' (Tubus '+S.i.tubus+')':'')}}]:[];return [...tub,...S.rows.map((r,i)=>({t:r.t,r,i})),...S.ev.map((e,i)=>({t:e.t,e,i})),...S.meds.filter(m=>m.ph==='int').map(m=>({t:m.t,e:{text:`${m.n} ${fmt(m.mg)} mg (${fmt(m.ml)} ml) ${m.r}`}})),...S.dti.flatMap(d=>[...d.ch.map((c,k)=>({t:c.t,e:{text:`DTI ${k?'geändert':'Start'}: ${d.n} ${f4(c.d)} ${UL[d.u]} = ${fmt(c.r,1)} ml/h${k?'':` (${fmt(d.c,4)} mg/ml)`}`}})),...(d.stop!=null?[{t:d.stop,e:{text:`DTI Stopp: ${d.n}`}}]:[])]),...S.infs.flatMap(d=>[...d.ch.map((c,k)=>({t:c.t,e:{text:`Infusion ${k?'geändert':'Start'}: ${d.n?d.n+' ':''}${fmt(c.r,1)} ml/h${kg()?` (${fmt(c.r/kg(),1)} ml/kg/h)`:''}`}})),...(d.stop!=null?[{t:d.stop,e:{text:`Infusion Stopp${d.n?': '+d.n:''}`}}]:[])])].sort((a,b)=>a.t-b.t)}
+function timeline(){const tub=S.i.tubzeit?[{t:fromHM(S.i.tubzeit,start()||S.rows[0]?.t||Date.now()),e:{text:'Intubation'+(S.i.tubus?' (Tubus '+S.i.tubus+')':'')}}]:[];return [...tub,...S.rows.map((r,i)=>({t:r.t,r,i})),...S.ev.map((e,i)=>({t:e.t,e,i})),...S.meds.filter(m=>m.ph==='int').map(m=>({t:m.t,e:{text:m.r==='LA'?`Lokalanästhesie${m.la?' '+m.la:''}: Lidocain 1 % ${fmt(m.ml,2)} ml (${fmt(m.mg,1)} mg)`:`${m.n} ${fmt(m.mg)} mg (${fmt(m.ml)} ml) ${m.r}`}})),...S.dti.flatMap(d=>[...d.ch.map((c,k)=>({t:c.t,e:{text:`DTI ${k?'geändert':'Start'}: ${d.n} ${f4(c.d)} ${UL[d.u]} = ${fmt(c.r,1)} ml/h${k?'':` (${fmt(d.c,4)} mg/ml)`}`}})),...(d.stop!=null?[{t:d.stop,e:{text:`DTI Stopp: ${d.n}`}}]:[])]),...S.infs.flatMap(d=>[...d.ch.map((c,k)=>({t:c.t,e:{text:`Infusion ${k?'geändert':'Start'}: ${d.n?d.n+' ':''}${fmt(c.r,1)} ml/h${kg()?` (${fmt(c.r/kg(),1)} ml/kg/h)`:''}`}})),...(d.stop!=null?[{t:d.stop,e:{text:`Infusion Stopp${d.n?': '+d.n:''}`}}]:[])])].sort((a,b)=>a.t-b.t)}
 const K1=['hf','spo2','etco2','fico2','af','temp','map','kiefer','palp','atm','iso','inf'],K2=['warm','lage','ein'];
 const short=n=>n.replace(/\s*\(.*\)/,'').replace(/[^A-Za-zÄÖÜäöüß]/g,'').slice(0,4);
 const dtiCols=()=>[...new Set(S.dti.map(d=>d.n))];
@@ -567,7 +599,7 @@ function renderRec(){const t=tab(),w=kg(),H=$('#rhead'),B=$('#rbody');
  if(!w){H.innerHTML=`<h2>Rechner · ${esc(t.name)}</h2><p class="proto" style="margin:8px 0 0">Bitte in der Vorbereitung das Gewicht eintragen.</p>`;B.innerHTML='';return}
  const A=window.ALLGEMEIN,at=atipCalc(-1);
  H.innerHTML=`<div class="rk"><h2>Rechner · ${esc(t.name)}</h2><span>Gewicht <b>${esc(fmt(w,2))} kg</b></span>${t.oberflaeche?`<span>Körperoberfläche <b>${fmt(bsa(w),2)} m²</b></span>`:''}</div>
- <div class="gen"><div>Infusionsrate<b>${rng([A.infusion[0]*w,A.infusion[1]*w])} ml/h</b></div><div>O2-Flow<b>${fmtS(A.o2(w))} l/min</b></div><div>Atemminutenvolumen<b>${rng([A.amv[0]*w,A.amv[1]*w])} l/min</b></div><div>Beutel<b>${rng([A.beutel[0]*w,A.beutel[1]*w])} l</b></div>${at.med?`<div>Atipamezol (Revertor) i.m.<b>${at.rest>0?fmtS(at.rest)+' ml':'vollständig'}</b>${at.at>0?`<span class="warn">bereits ${fmtS(at.at)} von ${fmtS(at.target)} ml gegeben</span>`:''}</div>`:''}</div>
+ <div class="gen"><div>Infusionsrate<b>${rng([A.infusion[0]*w,A.infusion[1]*w])} ml/h</b></div><div>O2-Flow<b>${fmtS(A.o2(w))} l/min</b></div><div>Atemminutenvolumen<b>${rng([A.amv[0]*w,A.amv[1]*w])} l/min</b></div><div>Beutel<b>${rng([A.beutel[0]*w,A.beutel[1]*w])} l</b></div>${lidoMax()?`<div>Lidocain gesamt<b>${fmt(lidoGiven(),1)} / ${fmt(lidoMax(),1)} mg</b></div>`:''}${at.med?`<div>Atipamezol (Revertor) i.m.<b>${at.rest>0?fmtS(at.rest)+' ml':'vollständig'}</b>${at.at>0?`<span class="warn">bereits ${fmtS(at.at)} von ${fmtS(at.target)} ml gegeben</span>`:''}</div>`:''}</div>
  <ul class="hw">${t.hinweise.map(h=>`<li>${esc(h)}</li>`).join('')}</ul><div style="margin-top:10px">${sprChips('rspr')} <span class="pkl">für die Mischanleitung der Dauertropfe</span></div>`;
  B.innerHTML=GR.map(([g,title])=>{const zs=t.zeilen.map((z,i)=>({z,i})).filter(x=>x.z.g===g);if(!zs.length)return'';
   return `<div class="card"><h2>${title}</h2><div class="scroll"><table class="rt"><thead><tr><th>Medikament</th><th>Appl.</th><th>Dosis</th><th>Menge</th><th>Hinweis</th><th></th></tr></thead><tbody>${zs.map(({z,i})=>{let a=amount(z,w);const m=isDti(z)?mix(z.w,z.c):null;if(m?.c&&m.c!==z.c)a={...a,ml:a.mg.map(x=>x==null?null:x/m.c)};const lauf=m&&m.V&&a.ml[1]!=null?m.V/a.ml[1]:(m&&m.V?m.V/a.ml[0]:NaN);
@@ -591,6 +623,9 @@ function openDti(id,z){dtiEdit=id;const d=id!=null?S.dti.find(x=>x.id===id):null
  lastDN=d?d.n:z?z.w:null;evShow(false);dShow(true);if(!d&&z)dRate();else dtiHint();$('#dtibox').scrollIntoView({behavior:'smooth',block:'center'})}
 const perU=()=>$('#d-u').value==='min'?60:1;
 let stdMix=null;
+function lidoDti(){const el=$('#d-mix');const n=$('#d-n').value.trim();if(!isLido(n))return;const L=lidoMax();if(!L)return;const g=lidoGiven(),r=num($('#d-r').value),c=num($('#d-c').value);
+ let t=`Lidocain bisher ${fmt(g,1)} von ${fmt(L,1)} mg`;if(r>0&&c>0){const run=dtiEdit!=null?S.dti.find(x=>x.id===dtiEdit):null;const rest=L-g;t+=rest>0?` · Höchstdosis bei dieser Rate erreicht in ca. ${dauer(rest/(r*c))}`:' · Höchstdosis bereits erreicht'}
+ el.insertAdjacentHTML('beforeend',`<span class="hint ${g>=L?'warn':g>=0.8*L?'warn':''}">${esc(t)}</span>`)}
 function dVPick(){const el=$('#d-vpick'),n=$('#d-n').value.trim(),V=C.spr||50;
  if(dtiEdit!=null||!curMix||!stdMix){el.innerHTML='';el.dataset.key='';return}
  let o=mixOptions(n,V);if(!o.length){el.innerHTML='';el.dataset.key='';return}
@@ -605,7 +640,7 @@ function dMixLine(){const run=dtiEdit!=null?S.dti.find(x=>x.id===dtiEdit):null,e
  if(run){el.innerHTML=run.mix?`Mischung: ${esc(run.mix)}${run.V&&r?' · reicht bei dieser Rate ca. '+dauer(run.V/r):''}`:'';return}
  if(!curMix){el.innerHTML='';return}const h=curMix.V&&r?curMix.V/r:NaN;
  el.innerHTML=`${sprChips('dspr')}<span class="hint">Mischung: ${esc(curMix.txt)}${isFinite(h)?' · reicht bei dieser Rate ca. '+dauer(h):''}</span>${h<1?'<span class="hint warn">Spritze reicht weniger als 1 Stunde.</span>':''}${curMix.small?'<span class="hint warn">Sehr kleine Wirkstoffmenge – genau abmessen.</span>':''}`}
-function dtiHint(){dMixLine();dVPick();const w=kg(),n=$('#d-n').value.trim(),d=num($('#d-d').value);let h='';
+function dtiHint(){dMixLine();dVPick();lidoDti();const w=kg(),n=$('#d-n').value.trim(),d=num($('#d-d').value);let h='';
  if(!w)h='Gewicht fehlt – Rate kann nicht berechnet werden.';
  const z=rowsFor(n,true).find(z=>z.u===$('#d-u').value)||rowsFor(n,true)[0];let warn='';
  if(z){h+=`Rechner (${tab().name}): ${rng([z.lo,z.hi],f4)} ${UL[z.u||'kg']}${w?` = ${rng(amount(z,w).ml)} ml/h bei ${fmt(z.c,4)} mg/ml`:''}`;
@@ -682,6 +717,7 @@ function buildPdf(){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',fo
   body:[['Temperament',v.temperament,'Temperatur',v.temp?v.temp+' °C':''],['HF',v.hf,'AF',v.af],['Puls',v.puls,'SH',v.sh],['KFZ',v.kfz,'Hautturgor',v.turgor],['Auskultation',v.ausk,'BCS',v.bcs]].map(r=>r.map(x=>x||'')).concat(v.hinweis?[['Hinweise',{content:v.hinweis,colSpan:3}]]:[])});
  const medT=(ph,title)=>{const ms=S.meds.filter(m=>m.ph===ph);if(!ms.length)return;doc.autoTable({theme:'grid',styles:st,headStyles:{fillColor:[18,64,224]},head:[[title,'mg/kg','mg','ml','Route','Zeit']],body:ms.map(m=>[m.n,fmt(m.mgkg,3),fmt(m.mg),fmt(m.ml),m.r,m.t?hm(m.t):'nicht gegeben'])})};
  medT('pra','Prämedikation / Analgesie');medT('ein','Einleitung');medT('int','Medikamente während der Narkose');
+ if(lidoGiven()>0)doc.autoTable({theme:'grid',styles:st,body:[[`Lidocain gesamt (LA, i.v., DTI): ${fmt(lidoGiven(),1)} mg${kg()?' = '+fmt(lidoGiven()/kg(),2)+' mg/kg':''}${lidoMax()?' · kumulative Höchstdosis '+fmt(lidoMax(),1)+' mg':''}`]]});
  if(S.dti.length||S.infs.length)doc.autoTable({theme:'grid',styles:st,headStyles:{fillColor:[18,64,224]},head:[['Infusion / Dauertropf','mg/ml','Dosis','Rate','ab','Stopp']],body:[...S.infs.flatMap(d=>d.ch.map((c,k)=>[k?'':('Infusion'+(d.n?': '+d.n:'')),'',kg()?fmt(c.r/kg(),1)+' ml/kg/h':'',fmt(c.r,1)+' ml/h',hm(c.t),k===d.ch.length-1&&d.stop!=null?hm(d.stop):''])),...S.dti.flatMap(d=>d.ch.map((c,k)=>[k?'':d.n+(d.mix?'\n'+d.mix:''),k?'':fmt(d.c,4),f4(c.d)+' '+UL[d.u],fmt(c.r,1)+' ml/h',hm(c.t),k===d.ch.length-1&&d.stop!=null?hm(d.stop):'']))]});
  doc.autoTable({theme:'grid',styles:st,body:[['IV-Katheter: '+[i.pos,i.size].filter(Boolean).join(', '),'Tubus: '+(i.tubus||''),'Intubation: '+(i.tubzeit||'')]]});
  const fills={1:[255,214,245],3:[210,247,210],6:[255,248,201],7:[212,212,255]};

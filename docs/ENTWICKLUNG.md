@@ -49,6 +49,7 @@ Das App-Skript ist mit Kommentaren in Abschnitte geteilt:
 | Abschnitt | Inhalt |
 |---|---|
 | (Anfang) | Hilfsfunktionen `$`, `$$`, `esc` (HTML-Escaping), Laden/Speichern, `hm` (Uhrzeit), `fromHM`, `num`, `fmt`, `fmtS` |
+| `Lidocain` | Kumulative Höchstdosis: `lidoGiven()` summiert alle Lidocain-Gaben (inkl. LA, Lidocain 1 % = 10 mg/ml) und die bis jetzt gelaufene DTI-Menge (Rate × Konzentration × Zeit); `lidoMax()` aus der `max`-Zeile in `dosen.js`; Anzeige `renderLido()` (jede Sekunde über `tick()`) |
 | `Dosis übernehmen` | `setupPick()`: Knopf (fester Wert) bzw. Schieberegler (Spanne) unter Eingabefeldern |
 | `Dosistabellen` | Zugriff auf `dosen.js`: `tab()`, `kg()`, `bsa()`, `amount()`, `rowsFor()`, `medHint()` |
 | `Tabs` | Reiterwechsel, `goTab()`, „+ Messung“, Tabelle groß/klein |
@@ -83,7 +84,7 @@ Ein einziges laufendes Protokoll pro Gerät, als JSON-Objekt `S`:
   v:   { temperament, hf, af, puls, sh, kfz, turgor, temp, bcs, ausk, hinweis },        // Voruntersuchung
   i:   { pos, size, tubus, tubzeit },                                            // IV-Katheter, Tubus, Intubation (HH:MM)
   a:   { ende, extub, bbl, notiz },                                              // Abschluss (Zeiten als HH:MM)
-  meds:[ { ph: 'pra'|'ein'|'int', n, mgkg, mg, ml, r, t } ],                     // t = Zeitstempel ms oder null (noch nicht gegeben)
+  meds:[ { ph: 'pra'|'ein'|'int', n, mgkg, mg, ml, r, t, la } ],                 // t = Zeitstempel ms oder null (noch nicht gegeben); r 'LA' = Lokalanästhesie, la = Quadranten
   rows:[ { t, hf, spo2, etco2, fico2, af, temp, map, iso, kiefer, palp, atm, warm, inf, lage, ein } ],  // Messungen
   ev:  [ { t, text } ],                                                          // Ereignisse
   infs:[ { id, n, ch:[ { t, r } ], stop } ],                                     // Grundinfusion(en), r = ml/h
