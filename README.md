@@ -25,7 +25,7 @@ Elektronisches Narkoseprotokoll für Tierarztpraxen – gedacht für ein Tablet 
 ## Wichtig
 
 - Die App ist ein Dokumentationswerkzeug und ersetzt keine Überwachung durch Monitor und Personal.
-- Medikamente und Konzentrationen in den Einstellungen sind Vorschläge und müssen von jeder Praxis mit den eigenen Präparaten abgeglichen werden.
+- Die Konzentrationen in den Einstellungen („Wirkstoffe und Konzentrationen“) sind Vorschläge und müssen von jeder Praxis mit den eigenen Präparaten abgeglichen werden. Die App rechnet überall mit diesen Werten.
 - Daten und Einstellungen werden derzeit nur auf dem jeweiligen Gerät gespeichert. Das PDF ist das maßgebliche Dokument und gehört in die Patientenakte.
 
 ## Entwicklung

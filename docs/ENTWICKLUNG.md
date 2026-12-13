@@ -49,9 +49,10 @@ Das App-Skript ist mit Kommentaren in Abschnitte geteilt:
 | Abschnitt | Inhalt |
 |---|---|
 | (Anfang) | Hilfsfunktionen `$`, `$$`, `esc` (HTML-Escaping), Laden/Speichern, `hm` (Uhrzeit), `fromHM`, `num`, `fmt`, `fmtS` |
-| `Lidocain` | Kumulative Höchstdosis: `lidoGiven()` summiert alle Lidocain-Gaben (inkl. LA, Lidocain 1 % = 10 mg/ml) und die bis jetzt gelaufene DTI-Menge (Rate × Konzentration × Zeit); `lidoMax()` aus der `max`-Zeile in `dosen.js`; Anzeige `renderLido()` (jede Sekunde über `tick()`) |
+| `Konzentrationen` | Konzentrationsliste `C.prep` als einzige Quelle für mg/ml: `stdPrep(w)` (Standard je Wirkstoff), `pLabel()` (Anzeigename, mit mg/ml wenn ein Wirkstoff mehrere Einträge hat), `resolve(text)` (eingegebener Name → Eintrag bzw. Wirkstoff-Kennung, Indikation in Klammern), `wOf(eintrag)` (gespeicherte Kennung oder über den Namen) |
+| `Lidocain` | Kumulative Höchstdosis: `lidoGiven()` summiert alle Lidocain-Gaben (inkl. LA mit der bei der Gabe gespeicherten Konzentration; alte LA-Einträge ohne Konzentration = 10 mg/ml) und die bis jetzt gelaufene DTI-Menge (Rate × Konzentration × Zeit); `lidoMax()` aus der `max`-Zeile in `dosen.js`; Anzeige `renderLido()` (jede Sekunde über `tick()`) |
 | `Dosis übernehmen` | `setupPick()`: Knopf (fester Wert) bzw. Schieberegler (Spanne) unter Eingabefeldern |
-| `Dosistabellen` | Zugriff auf `dosen.js`: `tab()`, `kg()`, `bsa()`, `amount()`, `rowsFor()`, `medHint()` |
+| `Dosistabellen` | Zugriff auf `dosen.js`: `tab()`, `kg()`, `bsa()`, `zName()`, `rowC()` (Konzentration einer Zeile: DTI-Arbeitskonzentration oder Standard aus `C.prep`), `amount()`, `rowsFor()`, `medHint()` |
 | `Tabs` | Reiterwechsel, `goTab()`, „+ Messung“, Tabelle groß/klein |
 | `Bound fields` | Alle Felder mit `data-b="bereich.feld"` werden automatisch in den Zustand geschrieben |
 | `Header` | `start()` (Narkosebeginn = erstes gegebenes Einleitungsmedikament), `endT()` (Ende = Sichere Brust-Bauchlage, Uhren bleiben stehen), `tick()` jede Sekunde; Rot-Erinnerung nur ohne Narkoseende/Brust-Bauchlage |
@@ -60,11 +61,11 @@ Das App-Skript ist mit Kommentaren in Abschnitte geteilt:
 | `Events` | Ereignisknöpfe: allgemeine Ereignisse (`GEN`); bei Eingriff „Zahn-OP“ zusätzlich Quadranten Q1–Q4 (Mehrfachauswahl) und Maßnahmen (`ZAKT`), ohne OP-Beginn. Intubation-Knopf, Einstellungen für Infusionslösungen |
 | `Table` | `timeline()` (alle Einträge zeitlich sortiert), dynamische DTI-Spalten (`tcols()`, `dtiRateAt()`), `renderTable()` |
 | `Chart` | Verlaufskurve (SVG), nur auf Knopfdruck sichtbar |
-| `Verdünnungsrechner` | `mix(name, Zielkonzentration, Spritze)`: sucht eine auf der Spritzenskala ablesbare NaCl-Menge und die Wirkstoffmenge (kleine Spritze: 0,01/0,1/0,2 ml), Abweichung höchstens 1 %, bevorzugt runde Mengen und größeres Volumen; Ausgangspräparate in `window.MISCH` (`dosen.js`); `dauer()` für die Laufzeit. `mixOptions()` liefert die aufziehbaren Stufen für den Regler „Verdünnung“ im DTI-Feld (Wirkstoff in Skalenschritten, sehr kleine Mengen in 0,1-ml-Schritten zu voller Spritze; ab ¼ der Standardkonzentration bis unverdünnt) |
+| `Verdünnungsrechner` | `mix(name, Zielkonzentration, Spritze)`: sucht eine auf der Spritzenskala ablesbare NaCl-Menge und die Wirkstoffmenge (kleine Spritze: 0,01/0,1/0,2 ml), Abweichung höchstens 1 %, bevorzugt runde Mengen und größeres Volumen; Ausgangslösung = Standard-Konzentration des Wirkstoffs aus `C.prep`; DTI-Zeilen ohne `c` laufen unverdünnt (mit `V` als Fertiglösung); `dauer()` für die Laufzeit. `mixOptions()` liefert die aufziehbaren Stufen für den Regler „Verdünnung“ im DTI-Feld (Wirkstoff in Skalenschritten, sehr kleine Mengen in 0,1-ml-Schritten zu voller Spritze; ab ¼ der Standardkonzentration bis unverdünnt) |
 | `Rechner` | `renderRec()` inkl. Mischzeile je Dauertropf, „Übernehmen“ in Medikamentenformular bzw. DTI |
 | `Dauertropfe` | DTI hinzufügen/ändern/stoppen, `openDti()`, `renderDti()` |
 | `Infusion` | Grundinfusion: Start, Ratenänderung, Stopp, `renderInf()` |
-| `Settings` | Medikamentenliste mit Konzentrationen und Phasen, Messintervall |
+| `Settings` | Liste „Wirkstoffe und Konzentrationen“ (Standard, Phasen, LA, Flasche ml), Messintervall |
 | `Reset` | „Neues Protokoll“ (zweimal tippen) |
 | `PDF` | `buildPdf()` mit jsPDF/autotable, Speichern als Download |
 | `Init` | Erstes Zeichnen, Service Worker registrieren, dauerhaften Speicher anfordern |
@@ -97,11 +98,15 @@ Ein einziges laufendes Protokoll pro Gerät, als JSON-Objekt `S`:
   Die DTI-Spalten der Tabelle werden dagegen aus `dti[].ch` zum Zeitpunkt der Messung berechnet.
 - Neue Felder immer mit Vorgabewert nachrüsten (siehe `S.dti=S.dti||[]`), damit ältere gespeicherte Protokolle weiter laden.
 
-### Einstellungen (`localStorage`-Schlüssel `narko.cfg.v3`)
+### Einstellungen (`localStorage`-Schlüssel `narko.cfg.v4`)
 
 ```js
 {
-  drugs:  [ { n, c, ph: { pra, ein, int } } ],   // Medikamentenliste mit Konzentration mg/ml und Phasen
+  prep:   [ { w, n, c, std, ph: { pra, ein, int, la }, V } ],
+          // Wirkstoffe und Konzentrationen – einzige Quelle für mg/ml.
+          // w = Wirkstoff-Kennung aus dosen.js (null bei freiem Namen), n = eingegebener Name,
+          // c = mg/ml, std = Standard für Rechner/DTI, wenn ein Wirkstoff mehrere Einträge hat,
+          // ph = in welcher Liste vorgeschlagen (la = Lokalanästhesie), V = Flasche ml (Fertiglösung)
   intv:   5,                                      // Messintervall in Minuten
   sols:   [ 'Sterofundin ISO', … ],               // Infusionslösungen, die erste ist vorausgewählt
   skala:  { 50: 1, 20: 1, 10: 0.5 },              // Skalenteilung der Perfusor-Spritzen in ml
@@ -109,8 +114,13 @@ Ein einziges laufendes Protokoll pro Gerät, als JSON-Objekt `S`:
 }
 ```
 
-Beim Wechsel auf ein neues Format den Schlüssel hochzählen (`narko.cfg.v4`) und im Code die
-Übernahme aus dem alten Schlüssel ergänzen, wie es für v1/v2 → v3 gemacht ist.
+Beim Wechsel auf ein neues Format den Schlüssel hochzählen (`narko.cfg.v5`) und im Code die
+Übernahme aus dem alten Schlüssel ergänzen, wie es für v3 → v4 gemacht ist (`drugs` → `prep`,
+Wirkstoff über den Namen zugeordnet, Dopamin und Dobutamin ergänzt; v3 bleibt im Speicher stehen).
+
+Gespeicherte Gaben (`meds[]`) enthalten ab v36 zusätzlich `w` (Wirkstoff-Kennung) und `c`
+(Konzentration bei der Gabe), DTIs zusätzlich `w`. Ältere Einträge ohne diese Felder werden über
+den Namen zugeordnet (auch die alten Namen „Cepetor“ und „Revertor“).
 
 ### Einstellungen und Protokolle gelten pro Gerät
 
@@ -127,7 +137,11 @@ Die Felder sind am Anfang der Datei erklärt. Wichtig:
   (Hund: `10,1 · Gewicht_g^(2/3) / 10000`); `min`/`h` = Dauertropf → ml/h; `max` = Höchstdosis.
 - `g` bestimmt die Gruppe im Rechner und welche Route in welcher Phase vorausgewählt wird
   (`pra` → Prämedikation, `ein` → Einleitung, `ana`/`not`/`auf` (postoperativ) → während der Narkose).
-- Zeilen werden über Wirkstoff (`w`) oder Präparat (`p`) gefunden, nicht über die Medikamentenliste.
+- `dosen.js` enthält nur Wirkstoffe (`w` = Kennung aus `window.WIRKSTOFFE`) und Dosierungen,
+  keine Präparate, Handelsnamen oder Präparat-Konzentrationen. Die ml rechnet die App mit der
+  Konzentration aus den Einstellungen (`C.prep`). Nur Dauertropfe haben `c` = Arbeitskonzentration
+  der Mischung; fehlt `c`, läuft der Tropf unverdünnt.
+- `ind` unterscheidet Zeilen desselben Wirkstoffs nach Indikation (z. B. „Atropin (CPR)“).
 - Tierarten ohne Tabelle (z. B. Chinchilla) bekommen keinen Rechner, die App funktioniert sonst normal.
 - Atipamezol hat eine Sonderregel im Code (`atipCalc`): Volumen = gegebenes Medetomidin-Volumen,
   bei Katzen die Hälfte, abzüglich bereits gegebenem Atipamezol.

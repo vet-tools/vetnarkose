@@ -63,10 +63,10 @@ async def main():
         rows = await pg.eval_on_selector_all(
             '#rbody tr', 'e=>e.map(r=>[...r.cells].slice(0,4).map(c=>c.innerText.replace(/\\n/g," ")).join(" | "))')
         text = '\n'.join(rows)
-        for want in ['Cepetor · 1 mg/ml | i.m. | 0,125–0,375 mg/m² | 0,11–0,34 ml',
-                     'Narcofol · 10 mg/ml | i.v. | 2–4 mg/kg | 5,48–10,96 ml',
-                     'Narcofol · 10 mg/ml | DTI | 0,1–0,5 mg/kg/min | 16,44–82,2 ml/h',
-                     'Fentadon · 0,05 mg/ml | i.v. | 0,001–0,01 mg/kg | 0,55–5,48 ml']:
+        for want in ['Medetomidin 1 mg/ml | i.m. | 0,125–0,375 mg/m² | 0,11–0,34 ml',
+                     'Propofol 10 mg/ml | i.v. | 2–4 mg/kg | 5,48–10,96 ml',
+                     'Propofol 10 mg/ml | DTI | 0,1–0,5 mg/kg/min | 16,44–82,2 ml/h',
+                     'Fentanyl 0,05 mg/ml | i.v. | 0,001–0,01 mg/kg | 0,55–5,48 ml']:
             check('Rechnerzeile vorhanden', want in text, True)
 
         # Verlauf: Infusion, Messung, DTI
@@ -94,6 +94,56 @@ async def main():
         path = tempfile.mktemp(suffix='.pdf')
         await (await d.value).save_as(path)
         check('PDF erzeugt', open(path, 'rb').read(4), b'%PDF')
+
+        # Alte Einstellungen (v3) mit geänderter Konzentration: Rechner und Eingabe rechnen gleich
+        await pg.evaluate('''()=>{localStorage.clear();localStorage.setItem('narko.cfg.v3',JSON.stringify({intv:5,spr:50,
+          drugs:[{n:'Ketamin',c:'50',ph:{pra:true,ein:true,int:true}},{n:'Lidocain',c:'10',ph:{int:true}},{n:'Comfortan',c:'10',ph:{pra:true}}]}));
+          localStorage.setItem('narko.v1',JSON.stringify({p:{tierart:'Hund',gewicht:'10'},v:{},i:{},a:{},meds:[],rows:[],ev:[],dti:[],infs:[]}))}''')
+        await pg.reload()
+        await pg.wait_for_timeout(300)
+        cfg = await pg.evaluate("JSON.parse(localStorage.getItem('narko.cfg.v4'))")
+        check('Migration: Ketamin-Konzentration übernommen', [x['c'] for x in cfg['prep'] if x['w'] == 'ketamin'], ['50'])
+        check('Migration: freier Eintrag ohne Wirkstoff', [x['w'] for x in cfg['prep'] if x['n'] == 'Comfortan'], [None])
+        check('Migration: Dobutamin ergänzt', [x.get('V') for x in cfg['prep'] if x['w'] == 'dobutamin'], [50])
+        await pg.click('nav [data-tab=rec]')
+        rows = await pg.eval_on_selector_all(
+            '#rbody tr', 'e=>e.map(r=>[...r.cells].slice(0,4).map(c=>c.innerText.replace(/\\n/g," ")).join(" | "))')
+        check('Rechner Ketamin i.m. mit 50 mg/ml', 'Ketamin 50 mg/ml | i.m. | 1–2 mg/kg | 0,2–0,4 ml' in rows, True)
+        check('Rechner ohne Konzentration', any('Medetomidin keine Konzentration hinterlegt' in r for r in rows), True)
+        await pg.click('nav [data-tab=vor]')
+        await pg.fill('#m-pra .m-n', 'Ketamin')
+        await pg.fill('#m-pra .m-k', '2')
+        await pg.dispatch_event('#m-pra .m-k', 'input')
+        check('Eingabe Ketamin 2 mg/kg mit 50 mg/ml', await pg.input_value('#m-pra .m-ml'), '0,4')
+
+        # LA mit 2 %: Konzentration wählbar, wird gespeichert und gezählt
+        await pg.evaluate('''()=>{const c=JSON.parse(localStorage.getItem('narko.cfg.v4'));
+          c.prep.push({w:'lidocain',n:'Lidocain',c:'20',std:false,ph:{la:true}});localStorage.setItem('narko.cfg.v4',JSON.stringify(c))}''')
+        await pg.reload()
+        await pg.wait_for_timeout(300)
+        await pg.click('nav [data-tab=ver]')
+        await pg.click('#evbtn')
+        await pg.click('[data-ev="Lokalanästhesie"]')
+        opts = await pg.eval_on_selector_all('#la-p option', 'e=>e.map(o=>o.textContent)')
+        check('LA-Auswahl', opts, ['1 % (10 mg/ml)', '2 % (20 mg/ml)'])
+        await pg.select_option('#la-p', '1')
+        await pg.fill('#la-ml', '1,5')
+        await pg.click('#la-ok')
+        meds = await pg.evaluate("JSON.parse(localStorage.getItem('narko.v1')).meds")
+        check('LA gespeichert', [(m['c'], m['mg'], m['r']) for m in meds], [(20, 30, 'LA')])
+        check('LA im Verlauf', 'Lidocain 2 % (20 mg/ml) 1,5 ml (30 mg)' in await pg.inner_text('#vt'), True)
+        check('Lidocain-Zähler', 'Lidocain gesamt: 30 von 80 mg' in await pg.inner_text('#lidobar'), True)
+
+        # Altes Protokoll (vor v36): LA ohne Konzentration, Revertor/Cepetor als Namen
+        await pg.evaluate('''()=>{const t=Date.now();localStorage.setItem('narko.v1',JSON.stringify({p:{tierart:'Katze',gewicht:'4'},v:{},i:{},a:{},rows:[],ev:[],infs:[],
+          meds:[{ph:'pra',n:'Cepetor',r:'i.m.',ml:0.1,mg:0.1,t:t-3600000},{ph:'int',n:'Lidocain',r:'LA',ml:0.6,mg:6,t:t-60000,la:'Q1'}],
+          dti:[{id:'1',n:'Lidocain',c:1,u:'min',ch:[{t:t-3600000,d:0.02,r:4.8}],stop:t-1800000,mix:'',V:null}]}))}''')
+        await pg.reload()
+        await pg.wait_for_timeout(300)
+        check('Altes LA im Verlauf', 'Lidocain 1 % (10 mg/ml) 0,6 ml (6 mg)' in await pg.inner_text('#vt'), True)
+        check('Alter Zähler (LA + 30 min DTI)', 'Lidocain gesamt: 8,4 von' in await pg.inner_text('#lidobar'), True)
+        await pg.click('nav [data-tab=rec]')
+        check('Atipamezol aus altem Cepetor-Eintrag', 'Atipamezol i.m.\n0,05 ml' in await pg.inner_text('#rhead'), True)
 
         check('Skriptfehler', errors, [])
         await b.close()

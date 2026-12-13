@@ -2,6 +2,13 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v36
+- Konzentrationen kommen nur noch aus einer Liste in den Einstellungen („Wirkstoffe und Konzentrationen“). Rechner, Medikamenteneingabe, Verdünnungsrechner, Lidocain-Zähler und PDF rechnen damit einheitlich (vorher konnten Eingabe und Rechner bei geänderter Konzentration verschiedene ml zeigen).
+- Mehrere Konzentrationen je Wirkstoff möglich, eine davon als Standard; Spalte „Flasche ml“ für Fertiglösungen (Dobutamin 50 ml).
+- `dosen.js` ohne Präparate und Handelsnamen, Wirkstoffe mit fester Kennung; Hinweistexte nennen Wirkstoffe (Medetomidin, Atipamezol, Butorphanol). Dosierungen unverändert.
+- Lokalanästhesie: Lidocain-Konzentration wählbar (Einträge mit Häkchen „LA“), wird bei jeder Gabe gespeichert und in Verlauf und PDF angezeigt.
+- Einstellungen werden aus `narko.cfg.v3` übernommen (neuer Schlüssel `narko.cfg.v4`); ältere Protokolle laden und rechnen unverändert.
+
 ## v35
 - Lokalanästhesie bei allen Eingriffen (Zahn-OP mit Quadranten): Menge Lidocain 1 % optional erfassen, wird als Gabe mit Appl. „LA“ gespeichert.
 - Zähler für die kumulative Lidocain-Höchstdosis (LA, i.v., DTI zusammen): Anzeige im Verlauf, beim Eintragen, im DTI-Feld (Zeit bis zur Höchstdosis), im Rechner und im PDF; Hinweis ab 80 % und bei Erreichen.

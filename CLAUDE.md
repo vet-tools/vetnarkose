@@ -10,6 +10,7 @@ Lies zuerst [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md) – dort stehen Aufbau, D
 - **Dosiswerte niemals erfinden, schätzen oder „ergänzen“.** Nur Werte aus dem Narkoserechner der Praxis
   oder ausdrücklich vom Nutzer genannte Werte in `dosen.js` eintragen. Bei Widersprüchen nachfragen.
   Fallen beim Prüfen Rechenfehler oder unplausible Werte auf, darauf hinweisen statt still korrigieren.
+- `dosen.js` enthält nur Wirkstoffe und Dosierungen, keine Handelsnamen; Konzentrationen nur in den Einstellungen (`C.prep`).
 - Die App dokumentiert, sie entscheidet nicht: Hinweise und Warnungen ja, Sperren nein.
 - Vor größeren Änderungen den Plan kurz erklären; kleine, klar beschriebene Wünsche direkt umsetzen.
 - Bei jeder Änderung an ausgelieferten Dateien `VERSION` in `sw.js` erhöhen, neue Dateien in `FILES` eintragen.
@@ -25,5 +26,5 @@ Lies zuerst [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md) – dort stehen Aufbau, D
 - Zielgerät: Android-Tablet (Lenovo Idea Tab) in Chrome, installiert als App; Bildschirm eher knapp,
   daher Eingaben möglichst einklappbar halten und der Verlaufstabelle Platz lassen.
 - Die Praxis nutzt Vetera als Praxissoftware; das PDF ist das maßgebliche Dokument für die Akte.
-- Offene Punkte: Kombi-Tröpfe (MLK, FK), Verdünnungsvorschlag passend zum Gewicht, Fentanyl-DTI Kaninchen (Werte vom Nutzer, im Rechner noch „Kontrollieren!“), Protokollliste, Export/Import der
+- Offene Punkte: Revertor in mg statt Volumen (Faktoren Hund 5, Katze 2,5, Kaninchen/Meerschweinchen 5; für andere Alpha-2-Agonisten nachfragen), Hinweis bei ungewöhnlicher Konzentration, Praxis-Abweichungen bei Dosierungen, Kombi-Tröpfe (MLK, FK), Verdünnungsvorschlag passend zum Gewicht, Fentanyl-DTI Kaninchen (Werte vom Nutzer, im Rechner noch „Kontrollieren!“), Protokollliste, Export/Import der
   Einstellungen, zentrale Speicherung (Microsoft 365), Aufteilen von `index.html`.
