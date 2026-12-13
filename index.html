@@ -357,6 +357,9 @@ if(!C){const o3=load('narko.cfg.v3'),o=o3||load('narko.cfg.v2')||load('narko.cfg
  else{list=DEF();const names=list.map(d=>d.n);(o?.drugs||[]).forEach(d=>{if(d.n&&!names.includes(d.n))list.push({n:d.n,c:d.c,ph:d.ph||{pra:true,ein:true,int:true}})})}
  C={prep:toPrep(list),intv:o?.intv||5,sols:o?.sols||null,skala:o?.skala||null,spr:o?.spr||50};try{localStorage.setItem(CKEY,JSON.stringify(C))}catch(e){}}
 if(!C.prep)C.prep=toPrep(DEF());
+/* Einträge ohne Wirkstoff-Kennung neu zuordnen (z. B. wenn beim Update kurz eine alte dosen.js geladen war) */
+C.prep.forEach(p=>{if(!p.w){const w=wIdOf(p.n);if(w)p.w=w}});
+[...new Set(C.prep.map(p=>p.w).filter(Boolean))].forEach(w=>{const a=C.prep.filter(p=>p.w===w);if(!a.some(p=>p.std))a[0].std=true});
 S.dti=S.dti||[];S.infs=S.infs||[];
 const SOLS=()=>['Sterofundin ISO','Ringer-Laktat','NaCl 0,9 %','Glucose 5 %'];if(C&&!C.sols)C.sols=SOLS();
 if(C&&!C.skala)C.skala={50:1,20:1,10:0.5};if(C&&!C.spr)C.spr=50;

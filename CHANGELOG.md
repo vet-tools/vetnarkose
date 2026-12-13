@@ -2,6 +2,10 @@
 
 Die Versionsnummer entspricht `VERSION` in `sw.js`.
 
+## v37
+- Fehler behoben: Lief beim Update auf v36 kurz die neue App mit der alten Dosistabelle aus dem Zwischenspeicher, wurden die Einstellungen ohne Wirkstoff-Zuordnung übernommen; danach fehlten die Dosis-Regler bei den Medikamenten. Die App ordnet solche Einträge beim Start jetzt selbst neu zu.
+- Service Worker lädt alle Dateien zuerst aus dem Netz (offline weiter aus dem Cache), damit App und Dosistabelle immer zusammenpassen.
+
 ## v36
 - Konzentrationen kommen nur noch aus einer Liste in den Einstellungen („Wirkstoffe und Konzentrationen“). Rechner, Medikamenteneingabe, Verdünnungsrechner, Lidocain-Zähler und PDF rechnen damit einheitlich (vorher konnten Eingabe und Rechner bei geänderter Konzentration verschiedene ml zeigen).
 - Mehrere Konzentrationen je Wirkstoff möglich, eine davon als Standard; Spalte „Flasche ml“ für Fertiglösungen (Dobutamin 50 ml).

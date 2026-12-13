@@ -26,8 +26,10 @@ Das maßgebliche Dokument ist das PDF, das in die Patientenakte (Vetera) gelegt 
 2. **Bei jeder Änderung an einer ausgelieferten Datei in `sw.js` die Konstante `VERSION` erhöhen**
    (z. B. `v20` → `v21`). Nur dann merkt der Service Worker, dass es etwas Neues gibt.
 3. Neue Dateien, die offline verfügbar sein müssen, in die Liste `FILES` in `sw.js` eintragen.
-4. Die Tablets holen die neue Version beim nächsten Öffnen mit Internet. Die Seite selbst wird
-   „Netz zuerst“ geladen, alle anderen Dateien „Cache zuerst“.
+4. Die Tablets holen die neue Version beim nächsten Öffnen mit Internet. Alle Dateien werden
+   „Netz zuerst“ geladen (sonst aus dem Cache), damit `index.html` und `dosen.js` immer zur
+   selben Version gehören. Bis v36 kamen die übrigen Dateien „Cache zuerst“; dadurch konnte beim
+   Update kurz die neue App mit der alten `dosen.js` laufen.
 
 ## Aufbau von index.html
 
