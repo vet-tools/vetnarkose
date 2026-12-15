@@ -499,7 +499,10 @@ let medFold=false;
 const UPI='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',DNI='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function syncFold(){const f=medFold;$('#medcard').classList.toggle('fold',f);$('#medfold').innerHTML=f?DNI:UPI;$('#medfold').setAttribute('aria-expanded',!f);$('#medfold').setAttribute('aria-label',f?'Liste ausklappen':'Liste einklappen');$('#medfold').title=$('#medfold').getAttribute('aria-label');const n=S.meds.filter(m=>m.ph==='int').length;$('#medcnt').textContent=n?`(${n})`:''}
 $('#medfold').onclick=()=>{medFold=!medFold;syncFold()};
-function syncInt(){const open=intOpen||(editMed>=0&&S.meds[editMed]?.ph==='int');$('#m-int').classList.toggle('closed',!open);$('#intbtn').setAttribute('aria-expanded',open);$('#intbtn').textContent=open?'Schließen':'+ Medikament';if(open)medFold=false;syncFold()}
+/* Breiter Bildschirm (Liste und Eingabe nebeneinander, gleiche Grenze wie im CSS): Eingabe immer sichtbar, kein Knopf */
+const intWide=matchMedia('(min-width:801px)');
+function syncInt(){const forced=intOpen||(editMed>=0&&S.meds[editMed]?.ph==='int'),open=forced||intWide.matches;$('#m-int').classList.toggle('closed',!open);$('#intbtn').hidden=intWide.matches;$('#intbtn').setAttribute('aria-expanded',open);$('#intbtn').textContent=open?'Schließen':'+ Medikament';if(forced)medFold=false;syncFold()}
+intWide.addEventListener?.('change',()=>syncInt());
 function renderMeds(){[['pra','#m-pra'],['ein','#m-ein'],['int','#m-int']].forEach(([ph,s])=>$(s).innerHTML=medForm(ph));syncInt()}
 $('#intbtn').onclick=()=>{const open=!$('#m-int').classList.contains('closed');if(open){intOpen=false;if(editMed>=0&&S.meds[editMed]?.ph==='int'){editMed=-1;giveMed=false}renderMeds()}else{intOpen=true;syncInt();setTimeout(()=>$('#m-int .m-n').focus(),50)}};
 const isAtip=n=>resolve(n).w==='atipamezol';

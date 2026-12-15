@@ -7,6 +7,8 @@ Neue Einträge zuerst unter „Unveröffentlicht“ sammeln; beim Release wird d
 
 ## Unveröffentlicht
 
+- Medikamente während der Narkose: Ist der Bildschirm breit genug, dass Liste und Eingabe nebeneinander passen (z. B. großes Tablet quer), ist die Eingabe immer sichtbar und der Knopf „+ Medikament“ entfällt. Auf schmalen Bildschirmen bleibt es beim Knopf.
+
 ## 0.2.0 – 2026-12-13
 
 - Propofol und Alfaxalon zur Einleitung (i.v.) werden nach Wirkung dosiert: Die App warnt nicht mehr, wenn die Dosis unter der Spanne liegt, nur noch darüber.
