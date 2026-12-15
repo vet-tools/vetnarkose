@@ -224,7 +224,7 @@ main{max-width:1240px;margin:auto;padding:16px}
       <div><label>Warmluft</label><select id="f-warm"><option></option><option>Aus</option><option>Kalt</option><option value="37">37 °C</option><option value="40">40 °C</option><option value="43">43 °C</option></select></div>
       <div><label>Lage</label><select id="f-lage"><option></option><option>Rücken</option><option>Brust</option><option>Seite li.</option><option>Seite re.</option></select></div>
       <div><label>Uhrzeit</label><input id="f-time" type="time" title="leer = jetzt"></div>
-      <div><label>Eingriff / Bemerkung</label><input id="f-ein"></div>
+      <div><label>Eingriff / Bemerkung</label><input id="f-ein" list="dl-fein" autocomplete="off" placeholder="Auswahl oder Freitext"><datalist id="dl-fein"><option value="ZSE"><option value="Zahn-Ex"><option value="Naht"><option value="Befundung"></datalist></div>
       <button class="pri" id="add">Eintragen</button>
     </div>
     <div class="edact"><button id="cancel" hidden>Abbrechen</button><button id="del" hidden>Zeile löschen</button></div>
