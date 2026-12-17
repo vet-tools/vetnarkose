@@ -7,6 +7,7 @@ Neue Einträge zuerst unter „Unveröffentlicht“ sammeln; beim Release wird d
 
 ## Unveröffentlicht
 
+- Medikamente und Dauertropfe: Erscheint der Dosis-Regler und die Felder sind noch leer, werden die Werte seiner Startposition sofort eingetragen (bisher erst nach dem ersten Verschieben). Bereits eingetragene Werte bleiben unverändert.
 - Medikamente (Prämedikation, Einleitung, während der Narkose): Die ml sind in der Liste und im Eingabefeld fett hervorgehoben.
 - PDF: Die Abschluss-Tabelle zeigt die Narkosedauer mit Uhrzeiten (wie die Uhr oben: erstes Einleitungsmedikament bzw. „Narkosebeginn“ bis sichere Brust-Bauchlage). Fehlt das Ende, steht dort „Ende nicht dokumentiert“.
 - Tastatur: Kürzel von Operateur, Assistenz und Narkose in Großbuchstaben; Temperament, Puls, Schleimhäute, KFZ, Hautturgor, Auskultation und „Eingriff / Bemerkung“ beginnen klein.

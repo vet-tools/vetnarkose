@@ -425,13 +425,16 @@ function renderLido(){const el=$('#lidobar');if(!el)return;const L=lidoMax(),g=l
 /* Dosis übernehmen: Knopf (fester Wert) oder Schieberegler (Spanne) */
 const niceStep=x=>{if(!(x>0))return 'any';const p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p};
 function setupPick(el,key,o){
- if(el.dataset.key!==key){el.dataset.key=key;
+ const neu=el.dataset.key!==key;
+ if(neu){el.dataset.key=key;
   el.innerHTML=o.hi==null?`<button class="x pkone">Übernehmen: ${esc(o.label(o.lo))}</button>`:`<div class="pk"><span class="pkl">${esc(o.title||'Dosis wählen')}</span><span>${esc(f4(o.lo))}</span><input type="range" min="${o.lo}" max="${o.hi}" step="${niceStep((o.hi-o.lo)/40)}" aria-label="Dosis wählen"><span>${esc(f4(o.hi))}</span><output></output></div>`;
   const s=el.querySelector('input'),b=el.querySelector('button');
   if(b)b.onclick=()=>el._o.apply(el._o.lo);
   if(s)s.oninput=()=>{el.querySelector('output').textContent=el._o.label(+s.value);el._o.apply(+s.value)}}
  el._o=o;const s=el.querySelector('input');
- if(s&&document.activeElement!==s){const v=isFinite(o.cur)?Math.min(o.hi,Math.max(o.lo,o.cur)):o.lo;s.value=v;el.querySelector('output').textContent=isFinite(o.cur)?o.label(+s.value):''}}
+ if(s&&document.activeElement!==s){const v=isFinite(o.cur)?Math.min(o.hi,Math.max(o.lo,o.cur)):o.lo;s.value=v;el.querySelector('output').textContent=isFinite(o.cur)?o.label(+s.value):''}
+ /* o.auto: neuer Regler und Felder noch leer → Startposition gleich eintragen (Felder zeigen, was der Regler zeigt) */
+ if(neu&&s&&o.auto&&!isFinite(o.cur))o.apply(+s.value)}
 
 /* Dosistabellen */
 const SPK={Hund:'hund',Katze:'katze',Kaninchen:'kaninchen',Meerschweinchen:'meerschweinchen'};
@@ -536,7 +539,7 @@ document.addEventListener('input',e=>{const row=e.target.closest('.medrow');if(!
  const route=row.querySelector('.m-r').value,z=rowsFor(nm,false).find(z=>z.r===route&&z.u!=='max'),pk=box.querySelector('.pick');
  if(!z||!w){pk.innerHTML='';pk.dataset.key='';return}
  const cc=isFinite(c)&&c?c:rowC(z),toMg=v=>z.u==='m2'?v*bsa(w):v*w;
- setupPick(pk,[nm,route,w,cc].join('|'),{lo:z.lo,hi:z.hi,cur:z.u==='m2'?num(mg.value)/bsa(w):num(k.value),
+ setupPick(pk,[nm,route,w,cc].join('|'),{auto:true,lo:z.lo,hi:z.hi,cur:z.u==='m2'?num(mg.value)/bsa(w):num(k.value),
   label:v=>`${f4(v)} ${UL[z.u||'kg']} = ${fmtS(toMg(v)/cc)} ml`,
   apply:v=>{if(z.u==='m2'){mg.value=fmt(toMg(v),4);mg.dispatchEvent(new Event('input',{bubbles:true}))}else{k.value=fmt(v,4);k.dispatchEvent(new Event('input',{bubbles:true}))}}})});
 document.addEventListener('change',e=>{if(e.target.classList?.contains('m-n'))e.target.dispatchEvent(new Event('input',{bubbles:true}))});
@@ -719,7 +722,7 @@ function dtiHint(){dMixLine();dVPick();lidoDti();const w=kg(),n=$('#d-n').value.
  const pk=$('#d-pick'),c=num($('#d-c').value),zz=rowsFor(n,true).find(z=>z.u===$('#d-u').value);
  if(!zz||!w||!c){pk.innerHTML='';pk.dataset.key='';return}
  const VV=(dtiEdit!=null?S.dti.find(x=>x.id===dtiEdit)?.V:curMix?.V)||null;
- setupPick(pk,[n,zz.u,w,c,VV].join('|'),{lo:zz.lo,hi:zz.hi,cur:d,label:v=>{const r=+(v*w*perU()/c).toFixed(2);return `${f4(v)} ${UL[zz.u]} = ${fmt(r,2)} ml/h${VV&&r>0?' · reicht ca. '+dauer(VV/r):''}`},apply:v=>{$('#d-d').value=f4(v);dRate()}})}
+ setupPick(pk,[n,zz.u,w,c,VV].join('|'),{auto:true,lo:zz.lo,hi:zz.hi,cur:d,label:v=>{const r=+(v*w*perU()/c).toFixed(2);return `${f4(v)} ${UL[zz.u]} = ${fmt(r,2)} ml/h${VV&&r>0?' · reicht ca. '+dauer(VV/r):''}`},apply:v=>{$('#d-d').value=f4(v);dRate()}})}
 function dRate(){const w=kg(),c=num($('#d-c').value),d=num($('#d-d').value);if(w&&c&&isFinite(d))$('#d-r').value=fmt(d*w*perU()/c,2);dtiHint()}
 let curMix=null,lastDN=null;
 $('#d-n').oninput=()=>{const z=rowsFor($('#d-n').value,true)[0];curMix=null;stdMix=null;if(z){curMix=stdMix=mix(z.w,z.c);$('#d-c').value=fmt(curMix?.c||rowC(z),5);$('#d-u').value=z.u;if(!$('#d-d').value||zName(z)!==lastDN)$('#d-d').value=f4(z.lo);lastDN=zName(z)}dRate()};
