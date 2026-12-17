@@ -783,6 +783,9 @@ let armed=0;$('#reset').onclick=()=>{if(Date.now()-armed<4000){S=blank();save();
 
 /* PDF */
 let dl=null;if(window.claude?.use)claude.use('downloads').then(x=>dl=x).catch(()=>{});
+/* Narkosedauer fürs PDF: wie die Uhr oben, Beginn (start) bis sichere Brust-Bauchlage (endT) */
+function narkDauer(){const s=start(),en=endT();if(!s)return'';if(!en||en<s)return'Ende nicht dokumentiert (Beginn '+hm(s)+')';
+ const m=Math.floor((en-s)/60000);return (m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min')+' ('+hm(s)+'–'+hm(en)+')'}
 function buildPdf(){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});const p=S.p,v=S.v,i=S.i,a=S.a;
  const d0=new Date(start()||S.rows[0]?.t||Date.now());const ds=d0.toLocaleDateString('de-DE');
  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('Anästhesie-Protokoll',14,16);doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text(ds,196,16,{align:'right'});
@@ -801,7 +804,7 @@ function buildPdf(){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',fo
  const T=tcols(),NC=T.head.length;const body=timeline().map(x=>x.r?[hm(x.t),...T.cells(x)]:[hm(x.t),{content:x.e.text,colSpan:NC-1,styles:{fontStyle:'italic'}}]);
  doc.autoTable({theme:'grid',styles:{...st,fontSize:8,halign:'center',cellPadding:1.1},headStyles:{fillColor:[18,64,224],fontSize:7.5},head:[T.head.map(c=>c[0])],body,columnStyles:{[NC-1]:{halign:'left',cellWidth:NC>16?18:24}},
   didParseCell:d=>{if(d.section==='body'&&fills[d.column.index]&&d.cell.colSpan===1)d.cell.styles.fillColor=fills[d.column.index];if(d.section==='body'&&d.cell.colSpan>1)d.cell.styles.halign='left'}});
- doc.autoTable({theme:'grid',styles:st,columnStyles:{0:{fontStyle:'bold',cellWidth:50}},body:[['Narkoseende (Iso aus)',a.ende||''],['Extubation',a.extub||''],['Sichere Brust-Bauchlage',a.bbl||''],['Narkoseverlauf / sonstiges',a.notiz||'']]});
+ doc.autoTable({theme:'grid',styles:st,columnStyles:{0:{fontStyle:'bold',cellWidth:50}},body:[['Narkoseende (Iso aus)',a.ende||''],['Extubation',a.extub||''],['Sichere Brust-Bauchlage',a.bbl||''],['Narkosedauer',narkDauer()],['Narkoseverlauf / sonstiges',a.notiz||'']]});
  const n=doc.getNumberOfPages();for(let k=1;k<=n;k++){doc.setPage(k);doc.setFontSize(8);doc.setTextColor(110);doc.text(`${[p.besitzer,p.tierart,p.name].filter(Boolean).join(', ')} · ${ds} · Seite ${k}/${n}`,14,287);doc.text(pdfVer(),14,291)}
  return {doc,name:`Narkoseprotokoll ${(p.name||'Patient').replace(/[^\p{L}\p{N} _.-]/gu,'')} ${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}-${String(d0.getDate()).padStart(2,'0')}.pdf`}}
 $('#pdf').onclick=async()=>{const msg=$('#msg');if(!window.jspdf){msg.textContent='PDF-Bibliothek nicht geladen. App einmal mit Internetverbindung neu laden.';return}

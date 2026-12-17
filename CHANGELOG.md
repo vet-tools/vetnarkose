@@ -7,6 +7,7 @@ Neue Einträge zuerst unter „Unveröffentlicht“ sammeln; beim Release wird d
 
 ## Unveröffentlicht
 
+- PDF: Die Abschluss-Tabelle zeigt die Narkosedauer mit Uhrzeiten (wie die Uhr oben: erstes Einleitungsmedikament bzw. „Narkosebeginn“ bis sichere Brust-Bauchlage). Fehlt das Ende, steht dort „Ende nicht dokumentiert“.
 - Tastatur: Kürzel von Operateur, Assistenz und Narkose in Großbuchstaben; Temperament, Puls, Schleimhäute, KFZ, Hautturgor, Auskultation und „Eingriff / Bemerkung“ beginnen klein.
 - Messungen: Das Feld „Eingriff / Bemerkung“ bietet eine Auswahl (ZSE, Zahn-Ex, Naht, Befundung); Freitext bleibt möglich.
 - Medikamente während der Narkose: Ist der Bildschirm breit genug, dass Liste und Eingabe nebeneinander passen (z. B. großes Tablet quer), ist die Eingabe immer sichtbar und der Knopf „+ Medikament“ entfällt. Auf schmalen Bildschirmen bleibt es beim Knopf.
