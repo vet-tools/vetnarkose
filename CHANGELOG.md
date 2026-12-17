@@ -7,7 +7,7 @@ Neue Einträge zuerst unter „Unveröffentlicht“ sammeln; beim Release wird d
 
 ## Unveröffentlicht
 
-- Medikamente während der Narkose: neues Feld „Bemerkung“. Die Bemerkung erscheint in der Liste, im Verlauf und im PDF (in der Medikamententabelle als eigene Spalte, sobald es Bemerkungen gibt). Neues optionales Feld `b` im Protokoll; ältere Protokolle laden unverändert.
+- Medikamente während der Narkose: neues Feld „Bemerkung“. Die Bemerkung erscheint in der Verlaufstabelle und im PDF (in der Medikamententabelle als eigene Spalte, sobald es Bemerkungen gibt). Neues optionales Feld `b` im Protokoll; ältere Protokolle laden unverändert.
 - Prämedikation, Medikamente während der Narkose und Dauertropfe (nicht bei der Einleitung): Erscheint der Dosis-Regler und die Felder sind noch leer, werden die Werte seiner Startposition sofort eingetragen (bisher erst nach dem ersten Verschieben). Bereits eingetragene Werte bleiben unverändert.
 - Medikamente (Prämedikation, Einleitung, während der Narkose): Die ml sind in der Liste und im Eingabefeld fett hervorgehoben.
 - PDF: Die Abschluss-Tabelle zeigt die Narkosedauer mit Uhrzeiten (wie die Uhr oben: erstes Einleitungsmedikament bzw. „Narkosebeginn“ bis sichere Brust-Bauchlage). Fehlt das Ende, steht dort „Ende nicht dokumentiert“.
