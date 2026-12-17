@@ -539,7 +539,7 @@ document.addEventListener('input',e=>{const row=e.target.closest('.medrow');if(!
  const route=row.querySelector('.m-r').value,z=rowsFor(nm,false).find(z=>z.r===route&&z.u!=='max'),pk=box.querySelector('.pick');
  if(!z||!w){pk.innerHTML='';pk.dataset.key='';return}
  const cc=isFinite(c)&&c?c:rowC(z),toMg=v=>z.u==='m2'?v*bsa(w):v*w;
- setupPick(pk,[nm,route,w,cc].join('|'),{auto:true,lo:z.lo,hi:z.hi,cur:z.u==='m2'?num(mg.value)/bsa(w):num(k.value),
+ setupPick(pk,[nm,route,w,cc].join('|'),{auto:row.dataset.ph!=='ein',lo:z.lo,hi:z.hi,cur:z.u==='m2'?num(mg.value)/bsa(w):num(k.value),
   label:v=>`${f4(v)} ${UL[z.u||'kg']} = ${fmtS(toMg(v)/cc)} ml`,
   apply:v=>{if(z.u==='m2'){mg.value=fmt(toMg(v),4);mg.dispatchEvent(new Event('input',{bubbles:true}))}else{k.value=fmt(v,4);k.dispatchEvent(new Event('input',{bubbles:true}))}}})});
 document.addEventListener('change',e=>{if(e.target.classList?.contains('m-n'))e.target.dispatchEvent(new Event('input',{bubbles:true}))});
