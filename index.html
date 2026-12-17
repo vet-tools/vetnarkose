@@ -101,6 +101,7 @@ main{max-width:1240px;margin:auto;padding:16px}
 .medlist li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;flex-wrap:wrap}
 .medlist li span:first-child{font-variant-numeric:tabular-nums;color:var(--mut);width:3.2em}
 .medlist li b{flex:1}
+.medlist .mlv,.medrow .m-ml{font-weight:700;color:var(--ink)}
 .x{min-height:36px;padding:2px 10px;background:none}
 .calc{font-size:14px;color:var(--mut);padding-bottom:10px}
 .card{container-type:inline-size}
@@ -484,7 +485,7 @@ const PH={pra:'Prämedikation',ein:'Einleitung',int:'intraoperativ'};
 let editMed=-1,giveMed=false;
 const rangeTxt=(m)=>{const w=kg(),z=rowsFor(m.n,false).find(z=>z.r===m.r&&z.u!=='max');return z?`Rechner: ${rng([z.lo,z.hi],f4)} ${UL[z.u||'kg']}${w?' = '+mlTxt(amount(z,w,num(m.c))):''}`:'Dosis noch offen'};
 const medName=m=>m.r==='LA'&&wOf(m)==='lidocain'?`Lidocain ${fmt(laC(m)/10,2)} %`:m.n;
-function medForm(ph){const e=editMed>=0&&S.meds[editMed]?.ph===ph?S.meds[editMed]:null;const v=x=>e?esc(x):'';return `<ul class="medlist">${S.meds.map((m,i)=>m.ph!==ph?'':`<li${i===editMed?' class="editing"':''}><span>${m.t?hm(m.t):`<button class="pri x" data-now="${i}">jetzt</button>`}</span><b>${esc(medName(m))}</b><span>${isFinite(m.mg)||isFinite(m.ml)?esc([fmt(m.mgkg,3)&&fmt(m.mgkg,3)+' mg/kg',fmt(m.mg)&&fmt(m.mg)+' mg',fmt(m.ml)&&fmt(m.ml)+' ml',m.r+(m.la?' '+m.la:'')].filter(Boolean).join(' · ')):`<i style="color:var(--mut)">${esc(m.r+' · '+rangeTxt(m))}</i>`}</span><button class="x" data-em="${i}">Ändern</button><button class="x" data-dm="${i}" aria-label="Löschen">✕</button></li>`).join('')}${ph==='int'&&!S.meds.some(m=>m.ph==='int')?'<li class="empty">Noch keine Medikamente während der Narkose.</li>':''}</ul>
+function medForm(ph){const e=editMed>=0&&S.meds[editMed]?.ph===ph?S.meds[editMed]:null;const v=x=>e?esc(x):'';return `<ul class="medlist">${S.meds.map((m,i)=>m.ph!==ph?'':`<li${i===editMed?' class="editing"':''}><span>${m.t?hm(m.t):`<button class="pri x" data-now="${i}">jetzt</button>`}</span><b>${esc(medName(m))}</b><span>${isFinite(m.mg)||isFinite(m.ml)?[fmt(m.mgkg,3)&&esc(fmt(m.mgkg,3)+' mg/kg'),fmt(m.mg)&&esc(fmt(m.mg)+' mg'),fmt(m.ml)&&`<strong class="mlv">${esc(fmt(m.ml)+' ml')}</strong>`,esc(m.r+(m.la?' '+m.la:''))].filter(Boolean).join(' · '):`<i style="color:var(--mut)">${esc(m.r+' · '+rangeTxt(m))}</i>`}</span><button class="x" data-em="${i}">Ändern</button><button class="x" data-dm="${i}" aria-label="Löschen">✕</button></li>`).join('')}${ph==='int'&&!S.meds.some(m=>m.ph==='int')?'<li class="empty">Noch keine Medikamente während der Narkose.</li>':''}</ul>
  <div class="medrow" data-ph="${ph}">
   <div><label>Medikament (Auswahl oder Freitext)</label><input class="m-n" list="dl-${ph}" autocomplete="off" value="${v(e?.n)}"><datalist id="dl-${ph}">${[...new Set(C.prep.filter(d=>d.ph?.[ph]&&pName(d)).map(d=>pLabel(d)))].map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>
   <div><label>mg/kg</label><input class="m-k" inputmode="decimal" value="${v(fmt(e?.mgkg,3))}"></div>
