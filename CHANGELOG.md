@@ -7,6 +7,7 @@ Neue Einträge zuerst unter „Unveröffentlicht“ sammeln; beim Release wird d
 
 ## Unveröffentlicht
 
+- Eingriff: Auswahl der Eingriffsarten Zahn-OP, Kastration ♀, Kastration ♂, Weichteil-OP, Bildgebung (CT/CBCT), Zahnkorrektur (Kaninchen/Nager). Das Feld „Eingriff / Bemerkung“ in den Messungen bietet je nach Eingriffsart passende Schritte an, dazu immer Vorbereitung, Umlagern, Beginn Eingriff, Naht, Ende Eingriff, Aufwachphase (bei unbekanntem Eingriff nur diese). Die Zahn-Knöpfe (Quadrant/Maßnahme) erscheinen nicht bei der Zahnkorrektur (Kaninchen/Nager).
 - Medikamente während der Narkose: neues Feld „Bemerkung“. Die Bemerkung erscheint nur in der Verlaufstabelle (am Bildschirm und im PDF). Neues optionales Feld `b` im Protokoll; ältere Protokolle laden unverändert.
 - Prämedikation, Medikamente während der Narkose und Dauertropfe (nicht bei der Einleitung): Erscheint der Dosis-Regler und die Felder sind noch leer, werden die Werte seiner Startposition sofort eingetragen (bisher erst nach dem ersten Verschieben). Bereits eingetragene Werte bleiben unverändert.
 - Medikamente (Prämedikation, Einleitung, während der Narkose): Die ml sind in der Liste und im Eingabefeld fett hervorgehoben.

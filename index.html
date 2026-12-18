@@ -120,7 +120,7 @@ main{max-width:1240px;margin:auto;padding:16px}
       <div><label>Geschlecht</label><select data-b="p.geschl"><option></option><option>männlich</option><option>männlich kastriert</option><option>weiblich</option><option>weiblich kastriert</option></select></div>
       <div><label>Gewicht (kg)</label><input data-b="p.gewicht" inputmode="decimal"></div>
       <div><label>ASA</label><select data-b="p.asa"><option></option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>I E</option><option>II E</option><option>III E</option><option>IV E</option><option>V E</option></select></div>
-      <div class="wide"><label>Eingriff</label><input data-b="p.eingriff" list="dl-eingr" autocomplete="off" placeholder="Auswahl oder Freitext"><datalist id="dl-eingr"><option value="Zahn-OP"></datalist></div>
+      <div class="wide"><label>Eingriff</label><input data-b="p.eingriff" list="dl-eingr" autocomplete="off" placeholder="Auswahl oder Freitext"><datalist id="dl-eingr"></datalist></div>
       <div class="team">
         <div><label>Operateur</label><input data-b="p.op" maxlength="8" autocapitalize="characters"></div>
         <div><label>Assistenz</label><input data-b="p.ass" maxlength="8" autocapitalize="characters"></div>
@@ -226,7 +226,7 @@ main{max-width:1240px;margin:auto;padding:16px}
       <div><label>Warmluft</label><select id="f-warm"><option></option><option>Aus</option><option>Kalt</option><option value="37">37 °C</option><option value="40">40 °C</option><option value="43">43 °C</option></select></div>
       <div><label>Lage</label><select id="f-lage"><option></option><option>Rücken</option><option>Brust</option><option>Seite li.</option><option>Seite re.</option></select></div>
       <div><label>Uhrzeit</label><input id="f-time" type="time" title="leer = jetzt"></div>
-      <div><label>Eingriff / Bemerkung</label><input id="f-ein" autocapitalize="none" list="dl-fein" autocomplete="off" placeholder="Auswahl oder Freitext"><datalist id="dl-fein"><option value="ZSE"><option value="Zahn-Ex"><option value="Naht"><option value="Befundung"></datalist></div>
+      <div><label>Eingriff / Bemerkung</label><input id="f-ein" autocapitalize="none" list="dl-fein" autocomplete="off" placeholder="Auswahl oder Freitext"><datalist id="dl-fein"></datalist></div>
       <button class="pri" id="add">Eintragen</button>
     </div>
     <div class="edact"><button id="cancel" hidden>Abbrechen</button><button id="del" hidden>Zeile löschen</button></div>
@@ -573,9 +573,22 @@ $('#del').onclick=()=>{S.rows.splice(editIdx,1);save();setEdit(-1);fill(S.rows[S
 /* Events */
 $('#tubnow').onclick=()=>{S.i.tubzeit=hm(Date.now());save();bindAll();renderTable()};
 const GEN=['OP-Beginn','Lokalanästhesie','OP-Ende','Iso aus','Extubation','Sichere Brust-Bauchlage'],ZAKT=['ZSE','Zahn-Ex','Naht','Lokalanästhesie'];
-const isZahn=()=>/^zahn/i.test((S.p.eingriff||'').trim());
+/* Vorbelegungen „Eingriff / Bemerkung“ je Eingriffsart (Tabelle der Praxis, 18.12.2026) */
+const EINGR={
+ 'Zahn-OP':['Befundung','Röntgen','ZSE','Gingivektomie','Zahn-Ex','Spülung','Füllung','Politur','Reinigung'],
+ 'Kastration ♀':['Desinfektion','Hautschnitt','re. Ovar','li. Ovar','Uterus'],
+ 'Kastration ♂':['Desinfektion','Hautschnitt','re. Hoden','li. Hoden'],
+ 'Weichteil-OP':['Desinfektion','Hautschnitt','Exstirpation'],
+ 'Bildgebung (CT/CBCT)':['Lagerung','CBCT','Röntgen','Ultraschall'],
+ 'Zahnkorrektur (Kaninchen/Nager)':['Befundung','Röntgen','Zahnkorrektur Schneidezähne','Zahnkorrektur Backenzähne','Nachröntgen']};
+const EINGR_ALLE=['Vorbereitung','Umlagern','Beginn Eingriff','Naht','Ende Eingriff','Aufwachphase'];
+/* Eingriffsart: Eingabe ist der Name oder beginnt damit (ohne Groß/Klein) */
+const eingrArt=()=>{const e=(S.p.eingriff||'').trim().toLowerCase();return Object.keys(EINGR).find(k=>e===k.toLowerCase()||e.startsWith(k.toLowerCase()))||null};
+const renderFein=()=>{const a=eingrArt();$('#dl-eingr').innerHTML=Object.keys(EINGR).map(k=>`<option value="${esc(k)}">`).join('');
+ $('#dl-fein').innerHTML=[...new Set([...(a?EINGR[a]:[]),...EINGR_ALLE])].map(x=>`<option value="${esc(x)}">`).join('')};
+const isZahn=()=>/^zahn/i.test((S.p.eingriff||'').trim())&&eingrArt()!=='Zahnkorrektur (Kaninchen/Nager)';
 let qSel=new Set();
-const renderEvb=()=>{const z=isZahn(),b=e=>`<button data-ev="${esc(e)}">${esc(e)}</button>`;
+const renderEvb=()=>{renderFein();const z=isZahn(),b=e=>`<button data-ev="${esc(e)}">${esc(e)}</button>`;
  $('#evb').innerHTML=(z?`<div class="evq"><span class="pkl">Quadrant</span>${[1,2,3,4].map(q=>`<button data-q="${q}" aria-pressed="${qSel.has(q)}">Q${q}</button>`).join('')}</div><div class="evq"><span class="pkl">Maßnahme</span>${ZAKT.map(a=>`<button class="pri" data-za="${esc(a)}">${esc(a)}</button>`).join('')}</div>`:'')
   +`<div class="ev">${GEN.filter(e=>!(z&&(e==='OP-Beginn'||e==='Lokalanästhesie'))).map(b).join('')}</div>`};renderEvb();
 function renderSol(){$('#solcfg').innerHTML=C.sols.map((e,i)=>`<div class="drug" style="grid-template-columns:minmax(0,1fr) auto auto"><input data-si="${i}" value="${esc(e)}" aria-label="Infusionslösung"><button class="x" data-su="${i}" aria-label="nach oben" ${i?'':'disabled'}>↑</button><button class="x" data-sd="${i}" aria-label="Entfernen">✕</button></div>`).join('');renderSolDl()}
