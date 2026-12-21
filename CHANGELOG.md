@@ -7,13 +7,14 @@ Neue Einträge zuerst unter „Unveröffentlicht“ sammeln; beim Release wird d
 
 ## Unveröffentlicht
 
-- Eingriff: Auswahl der Eingriffsarten Zahn-OP, Kastration ♀, Kastration ♂, Weichteil-OP, Bildgebung (CT/CBCT), Zahnkorrektur (Kaninchen/Nager). Das Feld „Eingriff / Bemerkung“ in den Messungen bietet je nach Eingriffsart passende Schritte an, dazu immer Vorbereitung, Umlagern, Beginn Eingriff, Naht, Ende Eingriff, Aufwachphase (bei unbekanntem Eingriff nur diese). Die Zahn-Knöpfe (Quadrant/Maßnahme) erscheinen nicht bei der Zahnkorrektur (Kaninchen/Nager).
+## 0.3.0 – 2026-12-21
+
+- Eingriff: Auswahl der Eingriffsarten Zahn-OP, Kastration ♀, Kastration ♂, Weichteil-OP, Bildgebung (CT/CBCT), Zahnkorrektur (Kaninchen/Nager). Das Feld „Eingriff / Bemerkung“ in den Messungen bietet je nach Eingriffsart passende Schritte an, dazu immer Vorbereitung, Umlagern, Beginn Eingriff, Naht, Ende Eingriff, Aufwachphase (bei unbekanntem Eingriff nur diese); Freitext bleibt möglich. Die Zahn-Knöpfe (Quadrant/Maßnahme) erscheinen nicht bei der Zahnkorrektur (Kaninchen/Nager).
 - Medikamente während der Narkose: neues Feld „Bemerkung“. Die Bemerkung erscheint nur in der Verlaufstabelle (am Bildschirm und im PDF). Neues optionales Feld `b` im Protokoll; ältere Protokolle laden unverändert.
 - Prämedikation, Medikamente während der Narkose und Dauertropfe (nicht bei der Einleitung): Erscheint der Dosis-Regler und die Felder sind noch leer, werden die Werte seiner Startposition sofort eingetragen (bisher erst nach dem ersten Verschieben). Bereits eingetragene Werte bleiben unverändert.
 - Medikamente (Prämedikation, Einleitung, während der Narkose): Die ml sind in der Liste und im Eingabefeld fett hervorgehoben.
 - PDF: Die Abschluss-Tabelle zeigt die Narkosedauer mit Uhrzeiten (wie die Uhr oben: erstes Einleitungsmedikament bzw. „Narkosebeginn“ bis sichere Brust-Bauchlage). Fehlt das Ende, steht dort „Ende nicht dokumentiert“.
 - Tastatur: Kürzel von Operateur, Assistenz und Narkose in Großbuchstaben; Temperament, Puls, Schleimhäute, KFZ, Hautturgor, Auskultation und „Eingriff / Bemerkung“ beginnen klein.
-- Messungen: Das Feld „Eingriff / Bemerkung“ bietet eine Auswahl (ZSE, Zahn-Ex, Naht, Befundung); Freitext bleibt möglich.
 - Medikamente während der Narkose: Ist der Bildschirm breit genug, dass Liste und Eingabe nebeneinander passen (z. B. großes Tablet quer), ist die Eingabe immer sichtbar und der Knopf „+ Medikament“ entfällt. Auf schmalen Bildschirmen bleibt es beim Knopf.
 
 ## 0.2.0 – 2026-12-13
