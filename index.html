@@ -61,10 +61,11 @@ header{background:var(--acc);color:#fff;position:sticky;top:0;z-index:5}
 .tl{display:flex;align-items:center;gap:12px}
 .team{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,6.5em) minmax(0,1fr);gap:12px}
 #todobtn.td-open{background:var(--warn);color:#fff}#todobtn.td-done{background:#1e8e4a;color:#fff}
-.tdl{display:flex;flex-direction:column;gap:6px}
+.tdl{display:flex;flex-direction:column;gap:6px}#zlwahl .zlfrei{margin-top:10px}
 .tdl button{display:flex;align-items:center;gap:10px;text-align:left;min-height:44px;padding:6px 12px}
 .tdl .bx{font-size:1.3em;line-height:1}.tdl .tm{margin-left:auto;color:var(--mut);font-size:.9em}
-.tdl button[aria-pressed=true]{background:#e8f5ee;color:var(--ink);border-color:#1e8e4a}.tdl button[aria-pressed=true] .tx{text-decoration:line-through}
+.tdl.wahl button[aria-pressed=true]{background:#eaf0ff;color:var(--ink);border-color:var(--acc);font-weight:600}.tdl.wahl button[aria-pressed=true] .tx{text-decoration:none}
+.tdl:not(.wahl) button[aria-pressed=true]{background:#e8f5ee;color:var(--ink);border-color:#1e8e4a}.tdl:not(.wahl) button[aria-pressed=true] .tx{text-decoration:line-through}
 .zlfrei{display:flex;gap:8px;margin-top:8px}.zlfrei input{flex:1;min-width:0}
 @media(max-width:600px){.team{grid-template-columns:repeat(3,minmax(0,1fr))}.team .hw2{grid-column:1/-1}}
 textarea{resize:vertical}
@@ -356,8 +357,8 @@ main{max-width:1240px;margin:auto;padding:16px}
     <div class="edact"><button id="docbtn">Kurzanleitung (PDF)</button><button id="newsbtn">Was ist neu?</button><button id="chkbtn">Nach Updates suchen</button></div>
   </div>
 </section>
-<div id="zlbox" hidden role="dialog" aria-modal="true" aria-labelledby="zlh"><div class="nb"><h2 id="zlh">To-dos (Wunsch Tierhalter)</h2>
- <div id="zlwahl"><div class="chips" id="zl"></div>
+<div id="zlbox" hidden role="dialog" aria-modal="true" aria-labelledby="zlh"><div class="nb"><h2 id="zlh">To-dos</h2>
+ <div id="zlwahl"><div class="tdl wahl" id="zl"></div>
   <div class="zlfrei"><input id="zl-in" autocomplete="off" placeholder="Sonstiges (Freitext)" aria-label="Weiteres To-do"><button id="zl-add">Hinzufügen</button></div>
   <div class="edact"><button class="pri" id="zlsave">Speichern</button></div></div>
  <div id="zlliste" hidden><div class="tdl" id="tdl"></div>
@@ -603,8 +604,8 @@ const ZL=['Krallenschneiden','Ohrhaare zupfen','Urinuntersuchung','Fell scheren'
 const ZL_KATZE=new Set(['FeLV/FIV-Test']);
 let zlView='wahl';
 function renderZl(){const sel=new Set(S.todo.filter(t=>!t.frei).map(t=>t.x));
- $('#zl').innerHTML=ZL.filter(x=>!ZL_KATZE.has(x)||S.p.tierart==='Katze'||sel.has(x)).map(x=>`<button data-zl="${esc(x)}" aria-pressed="${sel.has(x)}">${esc(x)}</button>`).join('')
-  +S.todo.map((t,i)=>t.frei?`<button data-zlf="${i}" aria-pressed="true" aria-label="${esc(t.x)} entfernen">${esc(t.x)} ✕</button>`:'').join('');
+ $('#zl').innerHTML=ZL.filter(x=>!ZL_KATZE.has(x)||S.p.tierart==='Katze'||sel.has(x)).map(x=>`<button data-zl="${esc(x)}" aria-pressed="${sel.has(x)}"><span class="bx">${sel.has(x)?'☒':'☐'}</span><span class="tx">${esc(x)}</span></button>`).join('')
+  +S.todo.map((t,i)=>t.frei?`<button data-zlf="${i}" aria-pressed="true" aria-label="${esc(t.x)} entfernen"><span class="bx">☒</span><span class="tx">${esc(t.x)}</span><span class="tm">antippen zum Entfernen</span></button>`:'').join('');
  $('#tdl').innerHTML=S.todo.map((t,i)=>`<button data-td="${i}" aria-pressed="${!!t.t}"><span class="bx">${t.t?'☑':'☐'}</span><span class="tx">${esc(t.x)}</span>${t.t?`<span class="tm">erledigt ${hm(t.t)}</span>`:''}</button>`).join('');
  $('#zlwahl').hidden=zlView!=='wahl';$('#zlliste').hidden=zlView!=='liste';
  const n=S.todo.length,offen=S.todo.filter(t=>!t.t).length,b=$('#todobtn');
