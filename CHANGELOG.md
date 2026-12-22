@@ -7,6 +7,7 @@ Neue Einträge zuerst unter „Unveröffentlicht“ sammeln; beim Release wird d
 
 ## Unveröffentlicht
 
+- Messungen: Im Feld „Eingriff / Bemerkung“ steht ganz oben zusätzlich der Eintrag der letzten Messung.
 - Verlauf, Ereignisse: Die Knöpfe ZSE, Zahn-Ex, Naht und OP-Ende entfallen (ZSE/Zahn-Ex weiter über „Eingriff / Bemerkung“ in den Messungen). Lokalanästhesie bleibt: bei Zahn-OPs mit Quadrantenwahl Q1–Q4, sonst als einzelner Knopf mit ml-Eingabe.
 - Neuer Knopf „To-dos“ in der Kopfzeile (rechts neben „Letzte Messung“) für Zusatzleistungen, die der Tierhalter in der Einverständniserklärung angekreuzt hat. Beim ersten Öffnen Auswahl als Liste zum Ankreuzen (feste Punkte, FeLV/FIV-Test nur bei Katzen, beliebig viel Freitext) mit „Speichern“, danach Abhakliste mit Uhrzeit; „Auswahl ändern“ führt zurück. Der Knopf ist rot mit Anzahl, solange To-dos offen sind, grün mit ✓, wenn alle erledigt sind. Nicht im PDF. Neue Felder `todo`/`todoGesp` im Protokoll; ältere Protokolle laden unverändert.
 - Kopfzeile: Der Knopf „+ Messung“ entfällt; Messungen werden über den Knopf in der Karte „Messungen“ eingegeben.

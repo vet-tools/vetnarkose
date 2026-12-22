@@ -476,7 +476,7 @@ function medHint(name,route,mg,c){const t=tab(),w=kg(),rows=rowsFor(name,false);
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.tab));if(b.dataset.tab==='ver')draw();if(b.dataset.tab==='rec')renderRec()});
 const goTab=n=>$(`nav [data-tab="${n}"]`).click();
 const curTab=()=>$('nav [aria-selected=true]')?.dataset.tab;
-function showEntry(o){$('#entry').classList.toggle('hide',!o);['#mbtn2'].forEach(x=>{$(x).setAttribute('aria-expanded',o);$(x).textContent=o?'Messung schließen':'+ Messung'});if(o){window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#f-hf').focus({preventScroll:true}),250)}}
+function showEntry(o){$('#entry').classList.toggle('hide',!o);if(o)renderFein();['#mbtn2'].forEach(x=>{$(x).setAttribute('aria-expanded',o);$(x).textContent=o?'Messung schließen':'+ Messung'});if(o){window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('#f-hf').focus({preventScroll:true}),250)}}
 $('#mbtn2').onclick=()=>{if(curTab()!=='ver')goTab('ver');const o=$('#entry').classList.contains('hide');if(!o&&editIdx>=0){$('#cancel').click();return}showEntry(o)};
 $('#duechip').onclick=()=>{if(curTab()!=='ver')goTab('ver');showEntry(true)};
 $('#bigbtn').onclick=()=>{const on=!document.body.classList.contains('tbig');document.body.classList.toggle('tbig',on);$('#bigbtn').setAttribute('aria-pressed',on);$('#bigbtn').innerHTML=on?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';$('#bigbtn').setAttribute('aria-label',on?'Tabelle verkleinern':'Tabelle vergrößern');$('#bigbtn').title=$('#bigbtn').getAttribute('aria-label');if(on)window.scrollTo({top:0})};
@@ -597,7 +597,9 @@ const EINGR_ALLE=['Vorbereitung','Umlagern','Beginn Eingriff','Naht','Ende Eingr
 /* Eingriffsart: Eingabe ist der Name oder beginnt damit (ohne Groß/Klein) */
 const eingrArt=()=>{const e=(S.p.eingriff||'').trim().toLowerCase();return Object.keys(EINGR).find(k=>e===k.toLowerCase()||e.startsWith(k.toLowerCase()))||null};
 const renderFein=()=>{const a=eingrArt();$('#dl-eingr').innerHTML=Object.keys(EINGR).map(k=>`<option value="${esc(k)}">`).join('');
- $('#dl-fein').innerHTML=[...new Set([...(a?EINGR[a]:[]),...EINGR_ALLE])].map(x=>`<option value="${esc(x)}">`).join('')};
+ /* ganz oben zusätzlich der Eintrag der letzten Messung (ohne die gerade bearbeitete) */
+ const letzt=S.rows.filter((r,i)=>r.ein&&i!==editIdx).sort((x,y)=>x.t-y.t).pop()?.ein;
+ $('#dl-fein').innerHTML=[...(letzt?[letzt]:[]),...new Set([...(a?EINGR[a]:[]),...EINGR_ALLE])].map(x=>`<option value="${esc(x)}">`).join('')};
 /* To-dos (Zusatzleistungen, Wunsch Tierhalter, Einverständniserklärung S. 2) – Knopf in der Kopfzeile.
    S.todo [{x, frei?, t? (erledigt um)}], S.todoGesp: Auswahl gespeichert → Fenster zeigt die Abhakliste. Nicht im PDF. */
 const ZL=['Krallenschneiden','Ohrhaare zupfen','Urinuntersuchung','Fell scheren','Chip einsetzen','Röntgen','Analdrüsen entleeren','Ohren säubern','Orthopädische Röntgenaufnahmen','FeLV/FIV-Test'];
