@@ -584,7 +584,7 @@ $('#del').onclick=()=>{S.rows.splice(editIdx,1);save();setEdit(-1);fill(S.rows[S
 
 /* Events */
 $('#tubnow').onclick=()=>{S.i.tubzeit=hm(Date.now());save();bindAll();renderTable()};
-const GEN=['OP-Beginn','Lokalanästhesie','OP-Ende','Iso aus','Extubation','Sichere Brust-Bauchlage'],ZAKT=['ZSE','Zahn-Ex','Naht','Lokalanästhesie'];
+const GEN=['OP-Beginn','Lokalanästhesie','Iso aus','Extubation','Sichere Brust-Bauchlage'];
 /* Vorbelegungen „Eingriff / Bemerkung“ je Eingriffsart (Tabelle der Praxis, 18.12.2026) */
 const EINGR={
  'Zahn-OP':['Befundung','Röntgen','ZSE','Gingivektomie','Zahn-Ex','Spülung','Füllung','Politur','Reinigung'],
@@ -628,7 +628,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#zlbox').hidden
 const isZahn=()=>/^zahn/i.test((S.p.eingriff||'').trim())&&eingrArt()!=='Zahnkorrektur (Kaninchen/Nager)';
 let qSel=new Set();
 const renderEvb=()=>{renderFein();renderZl();const z=isZahn(),b=e=>`<button data-ev="${esc(e)}">${esc(e)}</button>`;
- $('#evb').innerHTML=(z?`<div class="evq"><span class="pkl">Quadrant</span>${[1,2,3,4].map(q=>`<button data-q="${q}" aria-pressed="${qSel.has(q)}">Q${q}</button>`).join('')}</div><div class="evq"><span class="pkl">Maßnahme</span>${ZAKT.map(a=>`<button class="pri" data-za="${esc(a)}">${esc(a)}</button>`).join('')}</div>`:'')
+ $('#evb').innerHTML=(z?`<div class="evq"><span class="pkl">Quadrant</span>${[1,2,3,4].map(q=>`<button data-q="${q}" aria-pressed="${qSel.has(q)}">Q${q}</button>`).join('')}<button class="pri" data-za="Lokalanästhesie">Lokalanästhesie</button></div>`:'')
   +`<div class="ev">${GEN.filter(e=>!(z&&(e==='OP-Beginn'||e==='Lokalanästhesie'))).map(b).join('')}</div>`};renderEvb();
 function renderSol(){$('#solcfg').innerHTML=C.sols.map((e,i)=>`<div class="drug" style="grid-template-columns:minmax(0,1fr) auto auto"><input data-si="${i}" value="${esc(e)}" aria-label="Infusionslösung"><button class="x" data-su="${i}" aria-label="nach oben" ${i?'':'disabled'}>↑</button><button class="x" data-sd="${i}" aria-label="Entfernen">✕</button></div>`).join('');renderSolDl()}
 const renderSolDl=()=>{$('#dl-inf').innerHTML=C.sols.filter(Boolean).map(x=>`<option value="${esc(x)}">`).join('');if(!infCur()&&!$('#i-n').value)$('#i-n').value=C.sols.find(Boolean)||''};
