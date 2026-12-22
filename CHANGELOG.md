@@ -7,21 +7,20 @@ Neue Einträge zuerst unter „Unveröffentlicht“ sammeln; beim Release wird d
 
 ## Unveröffentlicht
 
-- Messungen: Im Feld „Eingriff / Bemerkung“ steht ganz oben zusätzlich der Eintrag der letzten Messung.
-- Verlauf, Ereignisse: Die Knöpfe ZSE, Zahn-Ex, Naht und OP-Ende entfallen (ZSE/Zahn-Ex weiter über „Eingriff / Bemerkung“ in den Messungen). Lokalanästhesie bleibt: bei Zahn-OPs mit Quadrantenwahl Q1–Q4, sonst als einzelner Knopf mit ml-Eingabe.
-- Neuer Knopf „To-dos“ in der Kopfzeile (rechts neben „Letzte Messung“) für Zusatzleistungen, die der Tierhalter in der Einverständniserklärung angekreuzt hat. Beim ersten Öffnen Auswahl als Liste zum Ankreuzen (feste Punkte, FeLV/FIV-Test nur bei Katzen, beliebig viel Freitext) mit „Speichern“, danach Abhakliste mit Uhrzeit; „Auswahl ändern“ führt zurück. Der Knopf ist rot mit Anzahl, solange To-dos offen sind, grün mit ✓, wenn alle erledigt sind. Nicht im PDF. Neue Felder `todo`/`todoGesp` im Protokoll; ältere Protokolle laden unverändert.
+## 0.3.0 – 2026-12-22
+
+- To-dos: Neuer Knopf „To-dos“ in der Kopfzeile (rechts neben „Letzte Messung“) für Zusatzleistungen, die der Tierhalter in der Einverständniserklärung angekreuzt hat. Beim ersten Öffnen Auswahl als Liste zum Ankreuzen (feste Punkte, FeLV/FIV-Test nur bei Katzen, beliebig viel Freitext) mit „Speichern“, danach Abhakliste mit Uhrzeit; „Auswahl ändern“ führt zurück. Der Knopf ist rot mit Anzahl, solange To-dos offen sind, grün mit ✓, wenn alle erledigt sind. Die To-dos stehen nicht im PDF.
 - Kopfzeile: Der Knopf „+ Messung“ entfällt; Messungen werden über den Knopf in der Karte „Messungen“ eingegeben.
-- Vorbereitung: Gewicht und ASA stehen jetzt im Bereich „Voruntersuchung“ statt bei „Patient und Team“ (Gewicht vor BCS, ASA zwischen Auskultation und Hinweisen).
-
-## 0.3.0 – 2026-12-21
-
-- Eingriff: Auswahl der Eingriffsarten Zahn-OP, Kastration ♀, Kastration ♂, Weichteil-OP, Bildgebung (CT/CBCT), Zahnkorrektur (Kaninchen/Nager). Das Feld „Eingriff / Bemerkung“ in den Messungen bietet je nach Eingriffsart passende Schritte an, dazu immer Vorbereitung, Umlagern, Beginn Eingriff, Naht, Ende Eingriff, Aufwachphase (bei unbekanntem Eingriff nur diese); Freitext bleibt möglich. Die Zahn-Knöpfe (Quadrant/Maßnahme) erscheinen nicht bei der Zahnkorrektur (Kaninchen/Nager).
-- Medikamente während der Narkose: neues Feld „Bemerkung“. Die Bemerkung erscheint nur in der Verlaufstabelle (am Bildschirm und im PDF). Neues optionales Feld `b` im Protokoll; ältere Protokolle laden unverändert.
-- Prämedikation, Medikamente während der Narkose und Dauertropfe (nicht bei der Einleitung): Erscheint der Dosis-Regler und die Felder sind noch leer, werden die Werte seiner Startposition sofort eingetragen (bisher erst nach dem ersten Verschieben). Bereits eingetragene Werte bleiben unverändert.
-- Medikamente (Prämedikation, Einleitung, während der Narkose): Die ml sind in der Liste und im Eingabefeld fett hervorgehoben.
-- PDF: Die Abschluss-Tabelle zeigt die Narkosedauer mit Uhrzeiten (wie die Uhr oben: erstes Einleitungsmedikament bzw. „Narkosebeginn“ bis sichere Brust-Bauchlage). Fehlt das Ende, steht dort „Ende nicht dokumentiert“.
-- Tastatur: Kürzel von Operateur, Assistenz und Narkose in Großbuchstaben; Temperament, Puls, Schleimhäute, KFZ, Hautturgor, Auskultation und „Eingriff / Bemerkung“ beginnen klein.
+- Eingriff: Auswahl der Eingriffsarten Zahn-OP, Kastration ♀, Kastration ♂, Weichteil-OP, Bildgebung (CT/CBCT), Zahnkorrektur (Kaninchen/Nager). Das Feld „Eingriff / Bemerkung“ in den Messungen bietet je nach Eingriffsart passende Schritte an, dazu immer Vorbereitung, Umlagern, Beginn Eingriff, Naht, Ende Eingriff, Aufwachphase (bei unbekanntem Eingriff nur diese); ganz oben steht zusätzlich der Eintrag der letzten Messung. Freitext bleibt möglich.
+- Verlauf, Ereignisse: Die Knöpfe ZSE, Zahn-Ex, Naht und OP-Ende entfallen (ZSE/Zahn-Ex weiter über „Eingriff / Bemerkung“). Lokalanästhesie bleibt: bei Zahn-OPs mit Quadrantenwahl Q1–Q4, sonst als einzelner Knopf mit ml-Eingabe. Die Quadrantenwahl erscheint nicht bei der Zahnkorrektur (Kaninchen/Nager).
+- Medikamente während der Narkose: neues Feld „Bemerkung“; sie erscheint in der Verlaufstabelle (am Bildschirm und im PDF).
 - Medikamente während der Narkose: Ist der Bildschirm breit genug, dass Liste und Eingabe nebeneinander passen (z. B. großes Tablet quer), ist die Eingabe immer sichtbar und der Knopf „+ Medikament“ entfällt. Auf schmalen Bildschirmen bleibt es beim Knopf.
+- Dosis-Regler (Prämedikation, Medikamente während der Narkose, Dauertropfe; nicht bei der Einleitung): Erscheint der Regler und die Felder sind noch leer, werden die Werte seiner Startposition sofort eingetragen. Bereits eingetragene Werte bleiben unverändert.
+- Medikamente: Die ml sind in der Liste und im Eingabefeld fett hervorgehoben.
+- Vorbereitung: Gewicht und ASA stehen im Bereich „Voruntersuchung“ (Gewicht vor BCS, ASA zwischen Auskultation und Hinweisen).
+- PDF: Die Abschluss-Tabelle zeigt die Narkosedauer mit Uhrzeiten (erstes Einleitungsmedikament bzw. „Narkosebeginn“ bis sichere Brust-Bauchlage). Fehlt das Ende, steht dort „Ende nicht dokumentiert“.
+- Tastatur: Kürzel von Operateur, Assistenz und Narkose in Großbuchstaben; Temperament, Puls, Schleimhäute, KFZ, Hautturgor, Auskultation und „Eingriff / Bemerkung“ beginnen klein.
+- Ältere Protokolle laden unverändert (neue Felder werden leer ergänzt). Dosistabellen unverändert.
 
 ## 0.2.0 – 2026-12-13
 
