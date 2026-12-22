@@ -73,7 +73,7 @@ async def main():
         await pg.click('nav [data-tab=ver]')
         check('Infusion vorausgewählt', await pg.input_value('#i-r'), '274')
         await pg.click('#i-ok')
-        await pg.click('#mbtn')
+        await pg.click('#mbtn2')
         await pg.fill('#f-hf', '90')
         await pg.click('#add')
         await pg.click('#dtibtn')
@@ -81,11 +81,22 @@ async def main():
         await pg.fill('#d-d', '0,05')
         check('Lidocain-DTI Rate', await pg.input_value('#d-r'), '82,2')
         await pg.click('#d-ok')
-        await pg.click('#mbtn')
+        await pg.click('#mbtn2')
         await pg.fill('#f-hf', '85')
         await pg.click('#add')
         header = await pg.inner_text('#vt thead')
         check('DTI-Spalte in Tabelle', 'Lido' in header, True)
+
+        # To-dos in der Kopfzeile: Auswahl → Speichern → Abhakliste
+        await pg.click('#todobtn')
+        await pg.click('[data-zl="Krallenschneiden"]')
+        await pg.fill('#zl-in', 'Zahnfotos')
+        await pg.click('#zlsave')
+        check('To-do-Knopf rot mit Anzahl', (await pg.inner_text('#todobtn'), await pg.evaluate("document.querySelector('#todobtn').classList.contains('td-open')")), ('To-dos 2', True))
+        await pg.click('[data-td="0"]')
+        await pg.click('[data-td="1"]')
+        await pg.click('#zlok')
+        check('To-do-Knopf grün, alles erledigt', (await pg.inner_text('#todobtn'), await pg.evaluate("document.querySelector('#todobtn').classList.contains('td-done')")), ('To-dos ✓', True))
 
         # PDF
         await pg.click('nav [data-tab=abs]')

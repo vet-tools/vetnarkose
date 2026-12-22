@@ -7,7 +7,8 @@ Neue Einträge zuerst unter „Unveröffentlicht“ sammeln; beim Release wird d
 
 ## Unveröffentlicht
 
-- Vorbereitung: neuer Knopf „To-dos“ in „Patient und Team“ (Zeile von Operateur/Assistenz/Narkose). Er öffnet ein Fenster mit den Zusatzleistungen aus der Einverständniserklärung zum Antippen (FeLV/FIV-Test nur bei Katzen) und beliebig vielen Freitext-Einträgen; neben dem Knopf steht, was gewählt ist. Neues Feld `todo` im Protokoll; ältere Protokolle laden unverändert. Die Hinweise stehen jetzt in einer eigenen Zeile.
+- Neuer Knopf „To-dos“ in der Kopfzeile (rechts neben „Letzte Messung“) für Zusatzleistungen, die der Tierhalter in der Einverständniserklärung angekreuzt hat. Beim ersten Öffnen Auswahl (feste Punkte, FeLV/FIV-Test nur bei Katzen, beliebig viel Freitext) mit „Speichern“, danach Abhakliste mit Uhrzeit; „Auswahl ändern“ führt zurück. Der Knopf ist rot mit Anzahl, solange To-dos offen sind, grün mit ✓, wenn alle erledigt sind. Nicht im PDF. Neue Felder `todo`/`todoGesp` im Protokoll; ältere Protokolle laden unverändert.
+- Kopfzeile: Der Knopf „+ Messung“ entfällt; Messungen werden über den Knopf in der Karte „Messungen“ eingegeben.
 - Vorbereitung: Gewicht und ASA stehen jetzt im Bereich „Voruntersuchung“ statt bei „Patient und Team“ (Gewicht vor BCS, ASA zwischen Auskultation und Hinweisen).
 
 ## 0.3.0 – 2026-12-21
