@@ -7,6 +7,8 @@ Neue Einträge zuerst unter „Unveröffentlicht“ sammeln; beim Release wird d
 
 ## Unveröffentlicht
 
+- Vorbereitung: Gewicht und ASA stehen jetzt im Bereich „Voruntersuchung“ statt bei „Patient und Team“.
+
 ## 0.3.0 – 2026-12-21
 
 - Eingriff: Auswahl der Eingriffsarten Zahn-OP, Kastration ♀, Kastration ♂, Weichteil-OP, Bildgebung (CT/CBCT), Zahnkorrektur (Kaninchen/Nager). Das Feld „Eingriff / Bemerkung“ in den Messungen bietet je nach Eingriffsart passende Schritte an, dazu immer Vorbereitung, Umlagern, Beginn Eingriff, Naht, Ende Eingriff, Aufwachphase (bei unbekanntem Eingriff nur diese); Freitext bleibt möglich. Die Zahn-Knöpfe (Quadrant/Maßnahme) erscheinen nicht bei der Zahnkorrektur (Kaninchen/Nager).

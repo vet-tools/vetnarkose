@@ -118,8 +118,6 @@ main{max-width:1240px;margin:auto;padding:16px}
       <div><label>Rasse</label><input data-b="p.rasse"></div>
       <div><label>Alter</label><input data-b="p.alter"></div>
       <div><label>Geschlecht</label><select data-b="p.geschl"><option></option><option>männlich</option><option>männlich kastriert</option><option>weiblich</option><option>weiblich kastriert</option></select></div>
-      <div><label>Gewicht (kg)</label><input data-b="p.gewicht" inputmode="decimal"></div>
-      <div><label>ASA</label><select data-b="p.asa"><option></option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>I E</option><option>II E</option><option>III E</option><option>IV E</option><option>V E</option></select></div>
       <div class="wide"><label>Eingriff</label><input data-b="p.eingriff" list="dl-eingr" autocomplete="off" placeholder="Auswahl oder Freitext"><datalist id="dl-eingr"></datalist></div>
       <div class="team">
         <div><label>Operateur</label><input data-b="p.op" maxlength="8" autocapitalize="characters"></div>
@@ -131,6 +129,8 @@ main{max-width:1240px;margin:auto;padding:16px}
   </div>
   <div class="card"><h2>Voruntersuchung</h2>
     <div class="grid">
+      <div><label>Gewicht (kg)</label><input data-b="p.gewicht" inputmode="decimal"></div>
+      <div><label>ASA</label><select data-b="p.asa"><option></option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>I E</option><option>II E</option><option>III E</option><option>IV E</option><option>V E</option></select></div>
       <div class="wide"><label>Temperament</label><input data-b="v.temperament" autocapitalize="none"></div>
       <div><label>HF</label><input data-b="v.hf" inputmode="numeric"></div>
       <div><label>AF</label><input data-b="v.af" inputmode="numeric"></div>
