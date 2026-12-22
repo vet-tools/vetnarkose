@@ -7,6 +7,7 @@ Neue Einträge zuerst unter „Unveröffentlicht“ sammeln; beim Release wird d
 
 ## Unveröffentlicht
 
+- Vorbereitung: neuer Bereich „Zusatzleistungen (Wunsch Tierhalter)“ unter „Patient und Team“ (vor den Hinweisen) mit den Punkten aus der Einverständniserklärung zum Antippen (FeLV/FIV-Test nur bei Katzen) und beliebig vielen Freitext-Einträgen. Neues Feld `todo` im Protokoll; ältere Protokolle laden unverändert. Die Hinweise stehen jetzt in einer eigenen Zeile.
 - Vorbereitung: Gewicht und ASA stehen jetzt im Bereich „Voruntersuchung“ statt bei „Patient und Team“ (Gewicht vor BCS, ASA zwischen Auskultation und Hinweisen).
 
 ## 0.3.0 – 2026-12-21
